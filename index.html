@@ -1527,64 +1527,140 @@
       ];
     }
 
+    function buildInitialSampleReturns() {
+      const now = Date.now();
+      return [
+        {
+          id: 'ret_demo_1',
+          timestamp: new Date(now - 3 * DAY_MS).toISOString(),
+          shopId: 'shop_1',
+          shopName: 'Perera Super Stores',
+          invoiceNo: 'INV-104955',
+          productId: 'prod_3',
+          productName: 'Lifebuoy Total 10 Soap',
+          variantId: 'v_3b',
+          size: '100g',
+          qty: 3,
+          condition: 'GOOD',
+          reason: 'Excess stock returned in sealed condition'
+        },
+        {
+          id: 'ret_demo_2',
+          timestamp: new Date(now - 1 * DAY_MS).toISOString(),
+          shopId: 'shop_2',
+          shopName: 'Siriwardena Grocery',
+          invoiceNo: 'INV-104812',
+          productId: 'prod_4',
+          productName: 'Munchee Super Cream Cracker',
+          variantId: 'v_4b',
+          size: '100g',
+          qty: 2,
+          condition: 'DAMAGED',
+          reason: 'Crushed outer pack during transit'
+        }
+      ];
+    }
+
     function buildInitialSampleMovements() {
       const now = Date.now();
       return [
         {
           id: 'mov_demo_1',
-          timestamp: new Date(now - 3 * 60 * 60 * 1000).toISOString(),
+          timestamp: new Date(now - 4 * DAY_MS).toISOString(),
           type: 'STOCK_ADDED',
           productName: 'Sunsilk Black Shine Shampoo',
           size: '40ml',
-          delta: 50,
-          newStock: 85,
-          note: 'Unilever Main Warehouse GRN #204'
+          delta: 100,
+          newStock: 105,
+          note: 'Kadawatha Main Warehouse GRN #204'
         },
         {
           id: 'mov_demo_2',
-          timestamp: new Date(now - 2 * 60 * 60 * 1000).toISOString(),
+          timestamp: new Date(now - 2 * DAY_MS).toISOString(),
           type: 'SALE',
-          productName: 'Anchor Full Cream Milk Powder',
-          size: '400g',
-          delta: -6,
-          newStock: 45,
-          note: 'Invoice INV-104955 (Perera Super Stores)'
+          productName: 'Maliban Gold Marie',
+          size: '80g',
+          delta: -24,
+          newStock: 100,
+          note: 'Invoice INV-104901 (New Lanka Mini Mart • CREDIT)'
         },
         {
           id: 'mov_demo_3',
-          timestamp: new Date(now - 1 * 60 * 60 * 1000).toISOString(),
-          type: 'RETURN_RESTOCK',
-          productName: 'Maliban Gold Marie',
-          size: '80g',
-          delta: 4,
-          newStock: 100,
-          note: 'Returned in Good Condition by New Lanka Mini Mart'
+          timestamp: new Date(now - 1 * DAY_MS).toISOString(),
+          type: 'RETURN_DAMAGED',
+          productName: 'Munchee Super Cream Cracker',
+          size: '100g',
+          delta: 0,
+          newStock: 8,
+          note: 'Damaged Return (2 units excluded) from Siriwardena Grocery'
         }
       ];
     }
 
-    function buildInitialSampleReturns() {
-      return [
-        {
-          id: 'ret_demo_1',
-          timestamp: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
-          shopId: 'shop_3',
-          shopName: 'New Lanka Mini Mart',
-          invoiceNo: 'INV-104901',
-          productId: 'prod_5',
-          productName: 'Maliban Gold Marie',
-          variantId: 'v_5a',
-          size: '80g',
-          qty: 4,
-          condition: 'GOOD',
-          reason: 'Excess stock returned in sealed packs'
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyDh3NwZW4wF6LTNc4856qDUh4g2BPozhq4',
+      authDomain: 'diyana-distributors.firebaseapp.com',
+      databaseURL: 'https://diyana-distributors-default-rtdb.firebaseio.com',
+      projectId: 'diyana-distributors',
+      storageBucket: 'diyana-distributors.firebasestorage.app',
+      messagingSenderId: '861848724276',
+      appId: '1:861848724276:web:655732963c13b400973b61',
+      measurementId: 'G-W3BYJVHF8S'
+    };
+    const DEFAULT_WORKSPACE_ID = 'diyana-kadawatha-main';
+
+    // Register inline PWA manifest & service worker for standalone installability
+    (function setupPWA() {
+      try {
+        const manifest = {
+          name: 'Diyana Distributors POS & SFA',
+          short_name: 'Diyana POS',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0F172A',
+          theme_color: '#0F172A',
+          icons: [
+            {
+              src: 'https://placehold.co/192x192/0F172A/FFFFFF?text=D',
+              sizes: '192x192',
+              type: 'image/png'
+            },
+            {
+              src: 'https://placehold.co/512x512/0F172A/FFFFFF?text=D',
+              sizes: '512x512',
+              type: 'image/png'
+            }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestUrl;
+        document.head.appendChild(link);
+
+        if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+          const swCode = `
+            self.addEventListener('install', (e) => self.skipWaiting());
+            self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', (e) => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
         }
-      ];
-    }
+      } catch (e) {}
+    })();
 
     // ==========================================
     // 2. APPLICATION STATE
     // ==========================================
+    const storedFirebaseConfig = JSON.parse(localStorage.getItem('diyana_firebase_config') || 'null');
+    const storedWorkspaceId = localStorage.getItem('diyana_workspace_id') || DEFAULT_WORKSPACE_ID;
+
     let state = {
       shops: [],
       products: [],
@@ -1607,8 +1683,8 @@
       movementTimeFilter: 'ALL',
       showFinancialTotals: false,
       isCloudConnected: false,
-      workspaceId: localStorage.getItem('diyana_workspace_id') || 'diyana-kadawatha-main',
-      firebaseConfig: JSON.parse(localStorage.getItem('diyana_firebase_config') || 'null')
+      workspaceId: storedWorkspaceId,
+      firebaseConfig: storedFirebaseConfig || DEFAULT_FIREBASE_CONFIG
     };
 
     let db = null;
@@ -2291,6 +2367,13 @@
     // ==========================================
     // 8. MAIN VIEW NAVIGATION
     // ==========================================
+    window.openCatalogSection = function(sectionName = 'ITEMS') {
+      state.catalogSection = sectionName;
+      state.selectedBrandFilter = null;
+      state.selectedCategoryFilter = null;
+      switchMainView('catalog');
+    };
+
     window.switchMainView = function(viewName) {
       if (viewName === 'admin' && !state.isAdminUnlocked) {
         requestAdminAccess();
