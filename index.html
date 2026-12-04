@@ -102,7 +102,7 @@
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white pb-36 sm:pb-32 md:pb-8">
 
   <!-- Toast Notification Container -->
-  <div id="toast-container" style="top: calc(1rem + var(--safe-top));" class="fixed right-3 left-3 sm:left-auto sm:right-4 z-[120] flex flex-col gap-2 sm:max-w-xs w-auto sm:w-full pointer-events-none"></div>
+  <div id="toast-container" style="top: calc(1rem + var(--safe-top));" class="fixed right-3 left-3 sm:left-auto sm:right-4 z-[130] flex flex-col gap-2 sm:max-w-xs w-auto sm:w-full pointer-events-none"></div>
 
   <!-- Main App Shell -->
   <div class="min-h-screen flex flex-col md:flex-row">
@@ -142,6 +142,11 @@
         <button onclick="openCatalogSection('ITEMS')" id="nav-desk-catalog" class="nav-btn-desk w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
           <i data-lucide="layout-grid" class="w-4 h-4 shrink-0"></i>
           <span>Items, Brands & Categories</span>
+        </button>
+
+        <button onclick="switchMainView('todaysales')" id="nav-desk-todaysales" class="nav-btn-desk w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <i data-lucide="receipt" class="w-4 h-4 shrink-0 text-emerald-400"></i>
+          <span>Today's Sales (1-Day)</span>
         </button>
 
         <button onclick="switchMainView('returns')" id="nav-desk-returns" class="nav-btn-desk w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
@@ -192,7 +197,7 @@
       <header style="padding-top: var(--safe-top);" class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-wrap md:flex-nowrap items-center justify-between gap-2 sm:gap-3">
 
-          <!-- Brand Logo & Title (Clear on Mobile & Desktop) -->
+          <!-- Brand Logo & Title -->
           <div onclick="switchMainView('shops')" class="cursor-pointer flex items-center gap-2.5 shrink-0">
             <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand-900 text-white flex items-center justify-center font-extrabold text-lg sm:text-xl shadow-xs ring-1 ring-brand-600/30">
               D
@@ -210,7 +215,7 @@
             </div>
           </div>
 
-          <!-- Global Search Bar (Hidden automatically when inside Admin Panel) -->
+          <!-- Global Search Bar -->
           <div id="global-search-wrapper" class="order-3 md:order-2 w-full md:w-auto md:flex-1 min-w-0 max-w-xl relative">
             <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
             <input
@@ -353,7 +358,90 @@
       </main>
 
       <!-- ============================================================== -->
-      <!-- VIEW 3: RETURNS MANAGEMENT PAGE                                -->
+      <!-- VIEW 3: PUBLIC TODAY'S SALES & 1-DAY HISTORY (NO PROFIT SHOWN) -->
+      <!-- ============================================================== -->
+      <main id="view-todaysales" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-base sm:text-xl font-extrabold text-slate-900 flex items-center gap-2">
+              <span>Today's Sales & 1-Day History</span>
+              <span id="today-sales-date-pill" class="px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200 text-xs font-bold"></span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500">Live summary of today's shop sales, bills, and sold items for field billing (profit figures are restricted to Admin Panel).</p>
+          </div>
+        </div>
+
+        <!-- Public Today KPI Cards (Shop Sale, Bills, Sold Units, Shops — NO PROFIT) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-5">
+          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+              <span>Today's Shop Sale</span>
+              <span class="p-1.5 sm:p-2 rounded-lg bg-brand-50 text-brand-600"><i data-lucide="banknote" class="w-4 h-4"></i></span>
+            </div>
+            <div id="public-today-sale-total" class="text-base sm:text-2xl font-extrabold text-slate-900 break-words">Rs. 0.00</div>
+          </div>
+
+          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+              <span>Today's Bills</span>
+              <span class="p-1.5 sm:p-2 rounded-lg bg-indigo-50 text-indigo-600"><i data-lucide="file-text" class="w-4 h-4"></i></span>
+            </div>
+            <div id="public-today-bills-count" class="text-base sm:text-2xl font-extrabold text-slate-900">0</div>
+          </div>
+
+          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+              <span>Sold Items (Units)</span>
+              <span class="p-1.5 sm:p-2 rounded-lg bg-emerald-50 text-emerald-600"><i data-lucide="package-check" class="w-4 h-4"></i></span>
+            </div>
+            <div id="public-today-units-sold" class="text-base sm:text-2xl font-extrabold text-emerald-700">0 units</div>
+          </div>
+
+          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-2xs">
+            <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+              <span>Shops Billed Today</span>
+              <span class="p-1.5 sm:p-2 rounded-lg bg-amber-50 text-amber-600"><i data-lucide="store" class="w-4 h-4"></i></span>
+            </div>
+            <div id="public-today-shops-count" class="text-base sm:text-2xl font-extrabold text-slate-900">0</div>
+          </div>
+        </div>
+
+        <!-- Sold Items Summary Today (Product-wise Qty & Shop Sale — NO PROFIT) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-5 shadow-2xs">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="boxes" class="w-4 h-4"></i>
+              </span>
+              <div>
+                <h3 class="font-extrabold text-sm text-slate-900">Sold Items Today</h3>
+                <p class="text-[11px] text-slate-500">Total quantities and shop sale amounts billed today</p>
+              </div>
+            </div>
+          </div>
+          <div id="public-today-sold-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- 1-Day Bill History (Today Only — NO PROFIT) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
+            <div>
+              <h3 class="font-extrabold text-sm text-slate-900">Today's Bill History (1-Day Only)</h3>
+              <p class="text-[11px] text-slate-500">Showing bills created today only. Full multi-day history is stored in Admin Panel.</p>
+            </div>
+            <div class="relative w-full sm:w-64">
+              <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+              <input type="text" id="public-today-search" oninput="renderPublicTodaySales()" placeholder="Search bill no, shop or item..." class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-brand-500">
+            </div>
+          </div>
+          <div id="public-today-bills-list" class="space-y-3"></div>
+        </div>
+
+      </main>
+
+      <!-- ============================================================== -->
+      <!-- VIEW 4: RETURNS MANAGEMENT PAGE                                -->
       <!-- ============================================================== -->
       <main id="view-returns" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
 
@@ -479,7 +567,7 @@
       </main>
 
       <!-- ============================================================== -->
-      <!-- VIEW 4: DEDICATED ALERTS CENTER PAGE                           -->
+      <!-- VIEW 5: DEDICATED ALERTS CENTER PAGE                           -->
       <!-- ============================================================== -->
       <main id="view-alerts" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
 
@@ -538,7 +626,7 @@
       </main>
 
       <!-- ============================================================== -->
-      <!-- VIEW 5: PASSWORD-PROTECTED ADMIN PANEL                         -->
+      <!-- VIEW 6: PASSWORD-PROTECTED ADMIN PANEL                         -->
       <!-- ============================================================== -->
       <main id="view-admin" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5">
 
@@ -702,10 +790,9 @@
           <div id="admin-products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4"></div>
         </div>
 
-        <!-- ADMIN SUB-TAB 2: STOCK MOVEMENT HISTORY WITH TIME FILTERS, CSV EXPORT & PER-ENTRY CLEAR -->
+        <!-- ADMIN SUB-TAB 2: STOCK MOVEMENT HISTORY -->
         <div id="admin-panel-movements" class="hidden">
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 mb-4 space-y-3">
-            <!-- Period Filter Pills + Download Report -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
               <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                 <span class="text-xs font-bold text-slate-500 mr-1 shrink-0">Period:</span>
@@ -722,7 +809,6 @@
               </div>
             </div>
 
-            <!-- Search & Movement Type Filter -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div class="relative flex-1 max-w-md">
                 <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
@@ -742,7 +828,7 @@
           <div id="stock-movements-list" class="space-y-2.5"></div>
         </div>
 
-        <!-- ADMIN SUB-TAB 3: ADMIN RETURNS MANAGEMENT & CLEAR RETURNS -->
+        <!-- ADMIN SUB-TAB 3: ADMIN RETURNS MANAGEMENT -->
         <div id="admin-panel-returns_admin" class="hidden">
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -775,7 +861,7 @@
           <div id="admin-shops-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
         </div>
 
-        <!-- ADMIN SUB-TAB 5: SHOP-WISE SALES & INVOICE HISTORY (INDIVIDUAL SALE CLEAR/DELETE) -->
+        <!-- ADMIN SUB-TAB 5: FULL SHOP-WISE SALES & INVOICE HISTORY -->
         <div id="admin-panel-history" class="hidden">
           <div class="bg-white p-3 sm:p-3.5 rounded-2xl border border-slate-200 mb-4 space-y-2.5">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
@@ -804,7 +890,7 @@
           <div id="admin-history-list" class="space-y-3"></div>
         </div>
 
-        <!-- ADMIN SUB-TAB 6: 30-DAY (1 MONTH) AUTO-DELETE TRASH BIN -->
+        <!-- ADMIN SUB-TAB 6: 30-DAY AUTO-DELETE TRASH BIN -->
         <div id="admin-panel-trash" class="hidden">
           <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-start gap-3">
@@ -899,7 +985,7 @@
     </button>
   </div>
 
-  <!-- Mobile Bottom Navigation Bar -->
+  <!-- Mobile Bottom Navigation Bar (Includes Today's Sales 1-Day Tab) -->
   <nav style="padding-bottom: calc(0.375rem + var(--safe-bottom));" class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex items-center justify-around pt-1.5 px-1 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
     <button onclick="switchMainView('shops')" id="nav-mob-shops" class="nav-btn-mob min-h-[44px] flex-1 flex flex-col items-center justify-center py-1 text-brand-600 font-bold">
       <i data-lucide="store" class="w-5 h-5 mb-0.5"></i>
@@ -909,13 +995,17 @@
       <i data-lucide="layout-grid" class="w-5 h-5 mb-0.5"></i>
       <span class="text-[10px]">Catalog</span>
     </button>
+    <button onclick="switchMainView('todaysales')" id="nav-mob-todaysales" class="nav-btn-mob min-h-[44px] flex-1 flex flex-col items-center justify-center py-1 text-slate-500 font-medium">
+      <i data-lucide="receipt" class="w-5 h-5 mb-0.5"></i>
+      <span class="text-[10px]">Today</span>
+    </button>
     <button onclick="switchMainView('returns')" id="nav-mob-returns" class="nav-btn-mob min-h-[44px] flex-1 flex flex-col items-center justify-center py-1 text-slate-500 font-medium">
       <i data-lucide="rotate-ccw" class="w-5 h-5 mb-0.5"></i>
       <span class="text-[10px]">Returns</span>
     </button>
     <button onclick="switchMainView('alerts')" id="nav-mob-alerts" class="nav-btn-mob relative min-h-[44px] flex-1 flex flex-col items-center justify-center py-1 text-slate-500 font-medium">
       <i data-lucide="bell-ring" class="w-5 h-5 mb-0.5"></i>
-      <span id="mob-alerts-dot" class="hidden absolute top-1.5 right-5 w-2 h-2 rounded-full bg-rose-600"></span>
+      <span id="mob-alerts-dot" class="hidden absolute top-1.5 right-4 w-2 h-2 rounded-full bg-rose-600"></span>
       <span class="text-[10px]">Alerts</span>
     </button>
     <button onclick="requestAdminAccess()" id="nav-mob-admin" class="nav-btn-mob min-h-[44px] flex-1 flex flex-col items-center justify-center py-1 text-slate-500 font-medium">
@@ -961,7 +1051,7 @@
     <!-- Cart Line Items -->
     <div id="cart-items-container" class="flex-1 overflow-y-auto p-3.5 space-y-2.5"></div>
 
-    <!-- Checkout Summary & Payment Option (Cash vs Credit) -->
+    <!-- Checkout Summary & Payment Option -->
     <div class="p-4 bg-slate-50 border-t border-slate-200 space-y-3">
       <div>
         <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Payment Option</span>
@@ -1003,7 +1093,7 @@
         </div>
       </div>
 
-      <button onclick="completeShopCheckout()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold rounded-xl shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 text-sm sm:text-base transition">
+      <button type="button" onclick="completeShopCheckout()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold rounded-xl shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 text-sm sm:text-base transition">
         <i data-lucide="printer" class="w-4 h-4"></i> Checkout & Print Thermal Bill
       </button>
     </div>
@@ -1027,7 +1117,6 @@
       <div class="p-4 space-y-3.5">
         <p id="barcode-modal-desc" class="text-xs text-slate-600">Point your camera at a product barcode, or type/enter the barcode number below.</p>
 
-        <!-- Live Camera Preview Box -->
         <div class="relative rounded-xl overflow-hidden bg-slate-950 border border-slate-800 aspect-video flex items-center justify-center">
           <video id="barcode-video-preview" class="w-full h-full object-cover" autoplay playsinline muted></video>
           <div id="barcode-camera-placeholder" class="text-center p-4 text-slate-400 text-xs">
@@ -1037,7 +1126,6 @@
           <div class="pointer-events-none absolute inset-x-8 top-1/2 -translate-y-1/2 h-0.5 bg-rose-500/80 shadow-[0_0_8px_rgba(244,63,94,0.9)]"></div>
         </div>
 
-        <!-- Manual Entry / Simulated Scan Input -->
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Barcode Value (EAN / UPC / SKU)</label>
           <div class="flex gap-2">
@@ -1162,7 +1250,6 @@
       <form onsubmit="handleProductFormSubmit(event)" class="p-5 space-y-4 max-h-[85vh] overflow-y-auto">
         <input type="hidden" id="edit-product-id" />
 
-        <!-- Dual Images: Brand Image + Product Image -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
             <img id="brand-img-preview" src="https://placehold.co/100x100/1E293B/FFFFFF?text=Brand" class="w-14 h-14 rounded-xl object-cover border border-slate-300 bg-white shrink-0">
@@ -1189,7 +1276,6 @@
           </div>
         </div>
 
-        <!-- Brand, Category & Product Name -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Brand Name *</label>
@@ -1220,7 +1306,6 @@
           </div>
         </div>
 
-        <!-- Pack Sizes & Pricing -->
         <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -1306,36 +1391,62 @@
   </div>
 
   <!-- ============================================================== -->
-  <!-- MODAL: THERMAL RECEIPT PREVIEW & PRINT                         -->
+  <!-- MODAL: THERMAL RECEIPT PREVIEW, PRINT & DONE                   -->
   <!-- ============================================================== -->
-  <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden my-auto">
+  <div id="receipt-modal" class="hidden fixed inset-0 z-[110] bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden my-auto border border-slate-200">
       <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
         <div class="flex items-center gap-2">
           <i data-lucide="printer" class="w-4 h-4 text-emerald-400"></i>
-          <span class="font-bold text-sm">Thermal Receipt Preview</span>
+          <span class="font-bold text-sm">Thermal Bill Ready</span>
         </div>
         <div class="flex items-center gap-1.5">
-          <button onclick="setPaperWidth('58mm')" id="btn-58mm" class="px-2 py-1 text-[11px] font-bold rounded bg-brand-600 text-white">58mm</button>
-          <button onclick="setPaperWidth('80mm')" id="btn-80mm" class="px-2 py-1 text-[11px] font-bold rounded bg-slate-700 text-slate-300">80mm</button>
-          <button onclick="closeReceiptModal()" class="ml-2 w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center">
+          <button type="button" onclick="setPaperWidth('58mm')" id="btn-58mm" class="px-2 py-1 text-[11px] font-bold rounded bg-brand-600 text-white">58mm</button>
+          <button type="button" onclick="setPaperWidth('80mm')" id="btn-80mm" class="px-2 py-1 text-[11px] font-bold rounded bg-slate-700 text-slate-300">80mm</button>
+          <button type="button" onclick="completeReceiptDone(false)" class="ml-2 w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center" title="Close">
             <i data-lucide="x" class="w-3.5 h-3.5"></i>
           </button>
         </div>
       </div>
 
-      <div class="p-4 bg-slate-200 flex justify-center max-h-[60vh] sm:max-h-[65vh] overflow-y-auto">
+      <!-- Order Saved Confirmation Header inside Receipt Modal -->
+      <div id="receipt-order-banner" class="px-4 py-2.5 bg-emerald-50 border-b border-emerald-200 flex items-center gap-2 text-xs text-emerald-900">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+        <span><strong>Bill Created!</strong> Print your thermal receipt below or tap <strong>Done</strong>.</span>
+      </div>
+
+      <div class="p-4 bg-slate-200 flex justify-center max-h-[56vh] sm:max-h-[62vh] overflow-y-auto">
         <div id="thermal-print-area" style="width: 58mm; max-width: 100%;" class="bg-white text-black font-mono p-3 shadow-md text-[11px] leading-snug"></div>
       </div>
 
-      <div class="p-4 bg-white border-t border-slate-200 flex gap-2">
-        <button onclick="window.print()" class="flex-1 py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl shadow-md flex items-center justify-center gap-2 text-sm">
+      <div class="p-4 bg-white border-t border-slate-200 flex gap-2.5">
+        <button type="button" onclick="window.print()" class="flex-1 py-3 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold rounded-xl shadow-md flex items-center justify-center gap-2 text-sm transition">
           <i data-lucide="printer" class="w-4 h-4"></i> Print Bill Now
         </button>
-        <button onclick="closeReceiptModal()" class="py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm">
-          Done
+        <button type="button" onclick="completeReceiptDone(true)" class="py-3 px-5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold rounded-xl shadow-md flex items-center justify-center gap-1.5 text-sm transition">
+          <i data-lucide="check" class="w-4 h-4"></i> Done
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: ACTION / ORDER SUCCESS MESSAGE POPUP                    -->
+  <!-- ============================================================== -->
+  <div id="order-success-modal" class="hidden fixed inset-0 z-[120] bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden border border-emerald-200 text-center p-6 space-y-4">
+      <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
+        <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+      </div>
+      <div>
+        <h3 id="order-success-title" class="text-xl font-extrabold text-slate-900">Success Order!</h3>
+        <p id="order-success-details" class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+          Your shop order has been completed and recorded successfully.
+        </p>
+      </div>
+      <button type="button" onclick="closeOrderSuccessModal()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold rounded-xl shadow-md text-sm transition">
+        OK
+      </button>
     </div>
   </div>
 
@@ -1453,7 +1564,7 @@
       const now = Date.now();
       const nineDaysAgo = new Date(now - 9 * DAY_MS).toISOString();
       const twoDaysAgo = new Date(now - 2 * DAY_MS).toISOString();
-      const todayIso = new Date(now - 2 * 60 * 60 * 1000).toISOString();
+      const todayIso = new Date(now - 15 * 60 * 1000).toISOString();
 
       return [
         {
@@ -1684,7 +1795,9 @@
       showFinancialTotals: false,
       isCloudConnected: false,
       workspaceId: storedWorkspaceId,
-      firebaseConfig: storedFirebaseConfig || DEFAULT_FIREBASE_CONFIG
+      firebaseConfig: storedFirebaseConfig || DEFAULT_FIREBASE_CONFIG,
+      lastCompletedInvoice: null,
+      receiptIsNewOrder: false
     };
 
     let db = null;
@@ -1698,7 +1811,7 @@
     let confirmResolver = null;
 
     // Barcode Scanner State
-    let barcodeScannerMode = 'BILLING'; // 'PRODUCT_FORM' | 'BILLING'
+    let barcodeScannerMode = 'BILLING';
     let barcodeStream = null;
     let barcodeScanRafId = null;
 
@@ -1801,7 +1914,7 @@
 
       if (mode === 'PRODUCT_FORM') {
         titleEl.textContent = 'Scan Product Barcode';
-        descEl.textContent = 'Scan a barcode with your camera or enter/paste the barcode number into the product form.';
+        descEl.textContent = 'Scan a barcode with your camera or enter/paste the barcode number below.';
         inputEl.value = document.getElementById('prod-barcode')?.value || '';
       } else {
         titleEl.textContent = 'Scan Barcode to Bill';
@@ -2003,9 +2116,10 @@
       const inv = state.invoices.find((i) => i.id === invoiceId);
       if (!inv) return;
 
+      const amt = Number(inv.shopTotal ?? inv.grandTotal ?? 0).toFixed(2);
       const ok = await openConfirmPopup({
-        title: 'Mark Credit Bill as Paid?',
-        message: `Confirm full cash settlement of Rs. ${Number(inv.shopTotal ?? inv.grandTotal ?? 0).toFixed(2)} received from ${inv.shopName} (${inv.invoiceNo})?`,
+        title: 'Confirm Mark Credit Payment as Paid?',
+        message: `Confirm full cash settlement of Rs. ${amt} received from ${inv.shopName} (${inv.invoiceNo})?`,
         okText: 'Confirm Paid',
         variant: 'primary'
       });
@@ -2021,8 +2135,12 @@
 
       updateAlertBadges();
       renderAlertsPage();
+      if (!document.getElementById('view-todaysales').classList.contains('hidden')) renderPublicTodaySales();
       if (state.isAdminUnlocked) renderAdminDashboard();
-      showToast(`Credit invoice ${inv.invoiceNo} marked as PAID!`, 'success');
+      openSuccessActionModal(
+        'Payment Marked Paid — Success!',
+        `Credit invoice ${inv.invoiceNo} from ${inv.shopName} (Rs. ${amt}) has been successfully marked as PAID.`
+      );
     };
 
     function renderAlertsPage() {
@@ -2257,6 +2375,7 @@
           state.invoices = list;
           saveLocalState();
           updateAlertBadges();
+          if (!document.getElementById('view-todaysales').classList.contains('hidden')) renderPublicTodaySales();
           if (state.isAdminUnlocked) renderAdminDashboard();
           isApplyingRemoteSnapshot = false;
         });
@@ -2380,7 +2499,7 @@
         return;
       }
 
-      ['shops', 'catalog', 'returns', 'alerts', 'admin'].forEach((v) => {
+      ['shops', 'catalog', 'todaysales', 'returns', 'alerts', 'admin'].forEach((v) => {
         document.getElementById(`view-${v}`).classList.add('hidden');
       });
       document.getElementById(`view-${viewName}`).classList.remove('hidden');
@@ -2419,18 +2538,12 @@
 
       if (viewName === 'shops') renderShopsDirectory();
       if (viewName === 'catalog') renderCatalogView();
+      if (viewName === 'todaysales') renderPublicTodaySales();
       if (viewName === 'returns') renderReturnsPage();
       if (viewName === 'alerts') renderAlertsPage();
       if (viewName === 'admin') renderAdminDashboard();
 
       refreshIcons();
-    };
-
-    window.openCatalogSection = function(sectionName) {
-      state.catalogSection = sectionName;
-      state.selectedBrandFilter = null;
-      state.selectedCategoryFilter = null;
-      switchMainView('catalog');
     };
 
     window.handleHeaderSearch = function(val) {
@@ -2574,7 +2687,7 @@
     };
 
     // ==========================================
-    // 10. THREE CATALOG SECTIONS: ITEMS | BRANDS | CATEGORIES
+    // 10. THREE CATALOG SECTIONS: ITEMS | BRANDS (3-COL ROUNDED BOXES) | CATEGORIES
     // ==========================================
     window.selectBrandInBrandsSection = function(brandName) {
       state.selectedBrandFilter = brandName;
@@ -2639,6 +2752,8 @@
       const grid = document.getElementById('catalog-content-grid');
       const q = state.searchQuery.toLowerCase();
 
+      grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4';
+
       if (state.catalogSection === 'ITEMS') {
         subBar.classList.add('hidden');
         const matches = state.products.filter((p) =>
@@ -2658,9 +2773,9 @@
       }
 
       if (state.catalogSection === 'BRANDS') {
-        // Step 1: Only Brand cards
         if (!state.selectedBrandFilter) {
           subBar.classList.add('hidden');
+          grid.className = 'grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3.5';
 
           const brandMap = {};
           state.products.forEach((p) => {
@@ -2678,17 +2793,12 @@
 
           grid.innerHTML = brandsList.length > 0
             ? brandsList.map((b) => `
-              <button onclick="selectBrandInBrandsSection('${escapeAttr(b.name)}')" class="card-press text-left bg-white rounded-2xl border border-slate-200 hover:border-brand-500 p-4 sm:p-5 shadow-2xs flex items-center justify-between gap-3.5 transition group">
-                <div class="flex items-center gap-3.5 min-w-0">
-                  <img src="${escapeAttr(b.image)}" onerror="this.src='https://placehold.co/100x100/0F172A/FFFFFF?text=Brand'" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border border-slate-200 bg-slate-100 shrink-0">
-                  <div class="min-w-0">
-                    <h3 class="font-extrabold text-base text-slate-900 group-hover:text-brand-600 truncate transition">${escapeHtml(b.name)}</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">${b.count} Product(s)</p>
-                  </div>
+              <button onclick="selectBrandInBrandsSection('${escapeAttr(b.name)}')" class="card-press bg-white rounded-3xl border border-slate-200 hover:border-brand-500 p-3 sm:p-4 shadow-2xs flex flex-col items-center justify-center text-center gap-2 transition group">
+                <img src="${escapeAttr(b.image)}" onerror="this.src='https://placehold.co/100x100/0F172A/FFFFFF?text=Brand'" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border border-slate-200 bg-slate-100 shrink-0 shadow-2xs">
+                <div class="w-full min-w-0">
+                  <h3 class="font-extrabold text-xs sm:text-sm text-slate-900 group-hover:text-brand-600 truncate transition">${escapeHtml(b.name)}</h3>
+                  <p class="text-[10px] sm:text-xs text-slate-500 mt-0.5">${b.count} Items</p>
                 </div>
-                <span class="w-9 h-9 rounded-xl bg-slate-100 group-hover:bg-brand-600 text-slate-500 group-hover:text-white flex items-center justify-center shrink-0 transition">
-                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                </span>
               </button>
             `).join('')
             : `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">No brands found.</div>`;
@@ -2697,7 +2807,6 @@
           return;
         }
 
-        // Step 2: Categories inside selected Brand
         if (!state.selectedCategoryFilter) {
           subBar.classList.remove('hidden');
           breadcrumb.innerHTML = `
@@ -2746,7 +2855,6 @@
           return;
         }
 
-        // Step 3: Matching Products inside Brand + Category
         subBar.classList.remove('hidden');
         breadcrumb.innerHTML = `
           <button onclick="clearBrandInBrandsSection()" class="text-brand-600 hover:underline">All Brands</button>
@@ -2948,7 +3056,133 @@
     }
 
     // ==========================================
-    // 11. CART & CHECKOUT (CASH OR CREDIT)
+    // 11. PUBLIC TODAY'S SALES & 1-DAY HISTORY (NO PROFIT SHOWN)
+    // ==========================================
+    window.renderPublicTodaySales = function() {
+      const todayDateStr = new Date().toLocaleDateString('en-GB', {
+        weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
+      });
+      const datePill = document.getElementById('today-sales-date-pill');
+      if (datePill) datePill.textContent = todayDateStr;
+
+      const todayInvoices = getInvoicesByPeriod('TODAY');
+
+      const totalShopSale = todayInvoices.reduce((sum, inv) => sum + Number(inv.shopTotal ?? inv.grandTotal ?? 0), 0);
+      const totalBills = todayInvoices.length;
+      const uniqueShopsToday = new Set(todayInvoices.map((inv) => inv.shopId || inv.shopName)).size;
+
+      const soldItemMap = {};
+      let totalUnitsSold = 0;
+
+      todayInvoices.forEach((inv) => {
+        (inv.items || []).forEach((item) => {
+          const qty = Number(item.qty || 0);
+          const shopAmt = Number(item.shopAmount ?? item.amount ?? 0);
+          totalUnitsSold += qty;
+
+          const key = `${item.name}__${item.size}`;
+          if (!soldItemMap[key]) {
+            soldItemMap[key] = {
+              name: item.name,
+              size: item.size,
+              brand: item.brand || '',
+              qty: 0,
+              shopSale: 0
+            };
+          }
+          soldItemMap[key].qty += qty;
+          soldItemMap[key].shopSale += shopAmt;
+        });
+      });
+
+      document.getElementById('public-today-sale-total').textContent = `Rs. ${totalShopSale.toFixed(2)}`;
+      document.getElementById('public-today-bills-count').textContent = totalBills;
+      document.getElementById('public-today-units-sold').textContent = `${totalUnitsSold} units`;
+      document.getElementById('public-today-shops-count').textContent = uniqueShopsToday;
+
+      const soldGrid = document.getElementById('public-today-sold-items-grid');
+      const soldList = Object.values(soldItemMap).sort((a, b) => b.qty - a.qty);
+
+      if (soldList.length === 0) {
+        soldGrid.innerHTML = `<div class="col-span-full text-xs text-slate-400 py-4 text-center">No items sold yet today.</div>`;
+      } else {
+        soldGrid.innerHTML = soldList.map((item) => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold text-brand-700 uppercase truncate">${escapeHtml(item.brand)}</div>
+              <h4 class="font-bold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(item.name)} <span class="text-slate-500 font-semibold">(${escapeHtml(item.size)})</span></h4>
+              <div class="text-[11px] text-slate-600 mt-0.5">Shop Sale: <strong class="text-slate-900">Rs. ${item.shopSale.toFixed(2)}</strong></div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold shrink-0">${item.qty} sold</span>
+          </div>
+        `).join('');
+      }
+
+      const q = (document.getElementById('public-today-search')?.value || '').toLowerCase();
+      const filteredBills = todayInvoices.filter((inv) =>
+        !q ||
+        inv.invoiceNo.toLowerCase().includes(q) ||
+        inv.shopName.toLowerCase().includes(q) ||
+        (inv.items || []).some((i) => i.name.toLowerCase().includes(q) || i.size.toLowerCase().includes(q))
+      );
+
+      const billsContainer = document.getElementById('public-today-bills-list');
+      if (filteredBills.length === 0) {
+        billsContainer.innerHTML = `<div class="p-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-2xl">No bills recorded for today matching your search.</div>`;
+        refreshIcons();
+        return;
+      }
+
+      billsContainer.innerHTML = filteredBills.map((inv) => {
+        const d = new Date(inv.timestamp);
+        const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const shopAmt = Number(inv.shopTotal ?? inv.grandTotal ?? 0);
+        const retailAmt = Number(inv.retailTotal ?? shopAmt);
+        const isCredit = inv.paymentMethod === 'CREDIT';
+        const isPaid = !isCredit || inv.creditStatus === 'PAID';
+
+        return `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-3.5 sm:p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-extrabold text-sm text-slate-900">${escapeHtml(inv.invoiceNo)}</span>
+                  <span class="text-xs font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded">${escapeHtml(inv.shopName)}</span>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${isCredit ? (isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900') : 'bg-slate-200 text-slate-800'}">
+                    ${isCredit ? (isPaid ? 'CREDIT • PAID' : 'CREDIT • UNPAID') : 'CASH'}
+                  </span>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Today • ${timeStr} ${inv.shopArea ? `• ${escapeHtml(inv.shopArea)}` : ''}</div>
+              </div>
+              <div class="text-right">
+                <div class="font-extrabold text-sm sm:text-base text-brand-900">Shop Sale: Rs. ${shopAmt.toFixed(2)}</div>
+                <div class="text-[11px] text-emerald-700 font-semibold">Retail Value: Rs. ${retailAmt.toFixed(2)}</div>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-700 space-y-1">
+              ${(inv.items || []).map((i) => `
+                <div class="flex justify-between gap-2">
+                  <span class="truncate">${escapeHtml(i.name)} <strong class="text-slate-900">(${escapeHtml(i.size)})</strong> × ${i.qty}</span>
+                  <span class="font-semibold shrink-0">Rs. ${Number(i.shopAmount ?? i.amount).toFixed(2)}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="pt-1 flex items-center justify-end gap-2">
+              <button onclick="openReceiptById('${inv.id}')" class="text-xs font-bold text-brand-600 hover:text-brand-800 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-brand-50 transition">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Reprint Bill
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      refreshIcons();
+    };
+
+    // ==========================================
+    // 12. CART & CHECKOUT (CASH OR CREDIT)
     // ==========================================
     window.toggleCreditNoteBadge = function() {
       const selected = document.querySelector('input[name="checkout-payment-method"]:checked')?.value || 'CASH';
@@ -3133,7 +3367,7 @@
       document.getElementById('cart-main-shop-total').textContent = `Rs. ${mainShopTotal.toFixed(2)}`;
     };
 
-    window.completeShopCheckout = async function() {
+    window.completeShopCheckout = function() {
       if (!state.activeShopId) {
         showToast('Please select a Shop before checkout!', 'error');
         return;
@@ -3144,6 +3378,11 @@
       }
 
       const shop = state.shops.find((s) => s.id === state.activeShopId);
+      if (!shop) {
+        showToast('Selected shop not found!', 'error');
+        return;
+      }
+
       const paymentMethod = document.querySelector('input[name="checkout-payment-method"]:checked')?.value || 'CASH';
       const { shopSubtotal, retailTotal, stockCostTotal, discount, mainShopTotal, shopProfitMargin } = computeCartTotals();
       const invoiceNo = 'INV-' + Date.now().toString().slice(-6);
@@ -3212,8 +3451,10 @@
       };
 
       state.invoices.unshift(invoice);
+      state.lastCompletedInvoice = invoice;
       saveLocalState();
 
+      // Sync to cloud in background without blocking the print/done popup
       if (db && state.isCloudConnected) {
         try {
           const batch = writeBatch(db);
@@ -3223,23 +3464,39 @@
             const prod = state.products.find((p) => p.id === pid);
             if (prod) batch.set(doc(db, 'workspaces', state.workspaceId, 'products', prod.id), prod);
           });
-          await batch.commit();
+          batch.commit().catch(() => {});
         } catch (err) {}
       }
 
       state.cart = [];
-      document.getElementById('cart-discount-input').value = 0;
+      const discountInput = document.getElementById('cart-discount-input');
+      if (discountInput) discountInput.value = 0;
+
       toggleCartDrawer(false);
       renderAll();
 
-      showToast(`${paymentMethod} Bill ${invoiceNo} saved for ${shop.name}!`, 'success');
-      openReceiptModal(invoice);
+      // Open Thermal Receipt Print & Done Popup immediately
+      openReceiptModal(invoice, true);
     };
 
     // ==========================================
-    // 12. THERMAL RECEIPT (CASH/CREDIT + SHOP/RETAIL/SHOP PROFIT)
+    // 13. THERMAL RECEIPT, DONE & SUCCESS POPUPS
     // ==========================================
-    window.openReceiptModal = function(invoice) {
+    window.openReceiptById = function(invoiceId) {
+      const inv = state.invoices.find((i) => i.id === invoiceId);
+      if (inv) openReceiptModal(inv, false);
+    };
+
+    window.openReceiptModal = function(invoice, isNewOrder = false) {
+      state.lastCompletedInvoice = invoice;
+      state.receiptIsNewOrder = isNewOrder;
+
+      const banner = document.getElementById('receipt-order-banner');
+      if (banner) {
+        if (isNewOrder) banner.classList.remove('hidden');
+        else banner.classList.add('hidden');
+      }
+
       const area = document.getElementById('thermal-print-area');
       const d = new Date(invoice.timestamp);
       const dateStr = d.toLocaleDateString('en-GB');
@@ -3281,7 +3538,7 @@
             </tr>
           </thead>
           <tbody>
-            ${invoice.items.map((item) => `
+            ${(invoice.items || []).map((item) => `
               <tr>
                 <td class="pt-1 pr-1">
                   <div class="font-semibold">${escapeHtml(item.name)} (${escapeHtml(item.size)})</div>
@@ -3322,10 +3579,41 @@
       `;
 
       document.getElementById('receipt-modal').classList.remove('hidden');
+      refreshIcons();
+    };
+
+    window.completeReceiptDone = function(showSuccessOrderPopup = true) {
+      document.getElementById('receipt-modal').classList.add('hidden');
+
+      if (showSuccessOrderPopup) {
+        const inv = state.lastCompletedInvoice;
+        const shopTotal = inv ? Number(inv.shopTotal ?? inv.grandTotal ?? 0).toFixed(2) : '0.00';
+        const msg = inv
+          ? `Bill <strong>${escapeHtml(inv.invoiceNo)}</strong> for <strong>${escapeHtml(inv.shopName)}</strong> (Rs. ${shopTotal}) completed successfully!`
+          : 'Your shop order has been completed and recorded successfully.';
+        openSuccessActionModal('Success Order!', msg, true);
+      }
+    };
+
+    window.openSuccessActionModal = function(title, message, isHtml = false) {
+      const titleEl = document.getElementById('order-success-title');
+      const detailsEl = document.getElementById('order-success-details');
+      if (titleEl) titleEl.textContent = title;
+      if (detailsEl) {
+        if (isHtml) detailsEl.innerHTML = message;
+        else detailsEl.textContent = message;
+      }
+      document.getElementById('order-success-modal').classList.remove('hidden');
+      showToast(title, 'success');
+      refreshIcons();
+    };
+
+    window.closeOrderSuccessModal = function() {
+      document.getElementById('order-success-modal').classList.add('hidden');
     };
 
     window.closeReceiptModal = function() {
-      document.getElementById('receipt-modal').classList.add('hidden');
+      completeReceiptDone(true);
     };
 
     window.setPaperWidth = function(width) {
@@ -3339,7 +3627,7 @@
     };
 
     // ==========================================
-    // 13. RETURNS MANAGEMENT PAGE (RESTOCK GOOD VS DAMAGED EXCLUDED)
+    // 14. RETURNS MANAGEMENT PAGE
     // ==========================================
     function renderReturnsPage() {
       const shopSel = document.getElementById('return-shop-select');
@@ -3499,14 +3787,16 @@
       document.getElementById('return-qty-input').value = 1;
       document.getElementById('return-reason-input').value = '';
       renderAll();
-      showToast(
-        isGood ? `Restocked +${qty} ${product.name} (${variant.size})` : `Recorded ${qty} damaged unit(s) (Not added to stock)`,
-        isGood ? 'success' : 'info'
+      openSuccessActionModal(
+        isGood ? 'Restock Added — Success!' : 'Damaged Return Recorded — Success!',
+        isGood
+          ? `Successfully restocked +${qty} unit(s) of ${product.name} (${variant.size}) into active inventory.`
+          : `Successfully logged ${qty} damaged unit(s) of ${product.name} (${variant.size}) without adding to stock.`
       );
     };
 
     // ==========================================
-    // 14. ADMIN AUTH, DEFAULT-HIDDEN PRIVACY TOGGLE & PASSWORD CHANGE
+    // 15. ADMIN AUTH, DEFAULT-HIDDEN PRIVACY TOGGLE & PASSWORD CHANGE
     // ==========================================
     function syncFinancialPrivacyButtonUI() {
       const btn = document.getElementById('toggle-financials-btn');
@@ -3587,7 +3877,7 @@
       document.getElementById('change-pass-modal').classList.remove('hidden');
     };
 
-    window.saveNewAdminPassword = function(event) {
+    window.saveNewAdminPassword = async function(event) {
       event.preventDefault();
       const oldPass = document.getElementById('old-admin-pass').value;
       const newPass = document.getElementById('new-admin-pass').value.trim();
@@ -3602,13 +3892,21 @@
         return;
       }
 
+      const ok = await openConfirmPopup({
+        title: 'Confirm Admin PIN Change?',
+        message: 'Are you sure you want to update the Admin Panel PIN?',
+        okText: 'Update PIN',
+        variant: 'primary'
+      });
+      if (!ok) return;
+
       localStorage.setItem('diyana_admin_pass', newPass);
       document.getElementById('change-pass-modal').classList.add('hidden');
-      showToast('Admin password updated!', 'success');
+      openSuccessActionModal('Admin PIN Updated — Success!', 'Your Admin Panel access PIN has been changed successfully.');
     };
 
     // ==========================================
-    // 15. ADMIN DASHBOARD, ITEM-BY-ITEM STOCK DELETE, CLEAR ACTIONS & REPORTS
+    // 16. ADMIN DASHBOARD, FULL HISTORY & REPORTS
     // ==========================================
     window.setAdminTimeFilter = function(period) {
       state.adminTimeFilter = period;
@@ -3711,7 +4009,6 @@
       refreshIcons();
     };
 
-    // Admin-Only: Delete Stock for a Single Variant / Item with Warning Confirmation
     window.deleteVariantStockAdmin = async function(productId, variantId) {
       if (!state.isAdminUnlocked) return;
       const prod = state.products.find((p) => p.id === productId);
@@ -3747,10 +4044,12 @@
       }
 
       renderAll();
-      showToast(`Stock cleared for ${prod.name} (${variant.size})`, 'info');
+      openSuccessActionModal(
+        'Size Stock Cleared — Success!',
+        `Stock for ${prod.name} (${variant.size}) has been cleared to 0 units.`
+      );
     };
 
-    // Admin-Only: Delete All Stock Across All Sizes of a Single Item with Warning Confirmation
     window.deleteProductAllStockAdmin = async function(productId) {
       if (!state.isAdminUnlocked) return;
       const prod = state.products.find((p) => p.id === productId);
@@ -3788,10 +4087,12 @@
       }
 
       renderAll();
-      showToast(`All stock cleared for "${prod.name}"`, 'info');
+      openSuccessActionModal(
+        'Item Stock Cleared — Success!',
+        `All pack size stock for "${prod.name}" has been cleared to 0 units.`
+      );
     };
 
-    // Admin-Only: Delete Individual Stock Movement Entry with Warning Confirmation
     window.deleteSingleMovementAdmin = async function(movementId) {
       if (!state.isAdminUnlocked) return;
       const mov = state.stockMovements.find((m) => m.id === movementId);
@@ -3816,10 +4117,12 @@
       }
 
       renderStockMovements();
-      showToast('Stock movement entry removed', 'info');
+      openSuccessActionModal(
+        'Movement Entry Removed — Success!',
+        `Stock movement entry for "${mov.productName} (${mov.size})" has been removed.`
+      );
     };
 
-    // Admin-Only: Clear Returns History with Warning Confirmation
     window.clearReturnsHistoryAdmin = async function() {
       if (!state.isAdminUnlocked) return;
 
@@ -3847,7 +4150,10 @@
 
       renderAdminReturns();
       renderReturnsPage();
-      showToast('Returns history cleared', 'info');
+      openSuccessActionModal(
+        'Returns History Cleared — Success!',
+        'All recorded shop return logs have been permanently cleared.'
+      );
     };
 
     function renderAdminReturns() {
@@ -4084,6 +4390,14 @@
       const variant = prod?.variants.find((v) => v.id === variantId);
       if (!prod || !variant) return;
 
+      const ok = await openConfirmPopup({
+        title: `Confirm Add +${addQty} Stock?`,
+        message: `Add +${addQty} unit(s) to "${prod.name} (${variant.size})"? New total stock will be ${variant.stock + addQty} units.`,
+        okText: 'Confirm Add Stock',
+        variant: 'primary'
+      });
+      if (!ok) return;
+
       variant.stock += addQty;
       logStockMovement({
         type: 'STOCK_ADDED',
@@ -4102,7 +4416,10 @@
 
       document.getElementById('quick-stock-modal').classList.add('hidden');
       renderAll();
-      showToast(`Added +${addQty} units to ${prod.name} (${variant.size})`, 'success');
+      openSuccessActionModal(
+        'Stock Added — Success!',
+        `Successfully added +${addQty} unit(s) to ${prod.name} (${variant.size}). Updated stock: ${variant.stock} units.`
+      );
     };
 
     window.setMovementTimeFilter = function(period) {
@@ -4217,7 +4534,7 @@
     };
 
     // ==========================================
-    // 16. ADMIN SHOPS, SALES HISTORY & 30-DAY TRASH BIN
+    // 17. ADMIN SHOPS, FULL SALES HISTORY & 30-DAY TRASH BIN
     // ==========================================
     window.renderAdminShops = function() {
       const container = document.getElementById('admin-shops-list');
@@ -4268,7 +4585,6 @@
       renderAdminHistory();
     };
 
-    // Admin-Only: Delete a Single Sale / Invoice Record with Warning Confirmation
     window.deleteSingleSaleAdmin = async function(invoiceId) {
       if (!state.isAdminUnlocked) return;
       const inv = state.invoices.find((i) => i.id === invoiceId);
@@ -4294,7 +4610,10 @@
 
       updateAlertBadges();
       renderAdminDashboard();
-      showToast(`Sale ${inv.invoiceNo} deleted from history`, 'info');
+      openSuccessActionModal(
+        'Sale Deleted — Success!',
+        `Invoice ${inv.invoiceNo} for "${inv.shopName}" (Rs. ${amt}) has been deleted from history.`
+      );
     };
 
     window.renderAdminHistory = function() {
@@ -4404,7 +4723,7 @@
                   <i data-lucide="check" class="w-3.5 h-3.5"></i> Mark Credit Paid
                 </button>
               ` : ''}
-              <button onclick='openReceiptModal(${JSON.stringify(inv).replace(/'/g, "&#39;")})' class="text-xs font-semibold text-brand-600 hover:text-brand-800 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-brand-50 transition">
+              <button onclick="openReceiptById('${inv.id}')" class="text-xs font-semibold text-brand-600 hover:text-brand-800 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-brand-50 transition">
                 <i data-lucide="printer" class="w-3.5 h-3.5"></i> Reprint Receipt
               </button>
               <button onclick="deleteSingleSaleAdmin('${inv.id}')" class="text-xs font-bold text-rose-600 hover:text-white hover:bg-rose-600 border border-rose-200 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg transition">
@@ -4418,7 +4737,6 @@
       refreshIcons();
     };
 
-    // 30-Day (1 Month) Trash Bin Operations
     window.moveProductToTrash = async function(productId) {
       const idx = state.products.findIndex((p) => p.id === productId);
       if (idx === -1) return;
@@ -4456,7 +4774,10 @@
       }
 
       renderAll();
-      showToast(`"${prod.name}" moved to Trash (kept for 30 days)`, 'info');
+      openSuccessActionModal(
+        'Moved to Trash — Success!',
+        `"${prod.name}" has been moved to the Trash Bin (auto-deletes after 30 days).`
+      );
     };
 
     window.moveShopToTrash = async function(shopId) {
@@ -4502,7 +4823,10 @@
       renderShopsDirectory();
       renderAdminShops();
       renderAdminTrash();
-      showToast(`"${shop.name}" moved to Trash (kept for 30 days)`, 'info');
+      openSuccessActionModal(
+        'Shop Moved to Trash — Success!',
+        `"${shop.name}" has been moved to the Trash Bin (auto-deletes after 30 days).`
+      );
     };
 
     window.restoreTrashItem = async function(trashId) {
@@ -4510,6 +4834,14 @@
       if (idx === -1) return;
 
       const entry = state.trash[idx];
+      const ok = await openConfirmPopup({
+        title: `Restore "${entry.data.name}"?`,
+        message: `Restore "${entry.data.name}" from the Trash Bin back to active ${entry.entityType === 'PRODUCT' ? 'products' : 'shops'}?`,
+        okText: 'Confirm Restore',
+        variant: 'primary'
+      });
+      if (!ok) return;
+
       state.trash.splice(idx, 1);
 
       if (entry.entityType === 'PRODUCT') {
@@ -4536,7 +4868,10 @@
 
       renderAll();
       renderAdminTrash();
-      showToast(`Restored "${entry.data.name}"!`, 'success');
+      openSuccessActionModal(
+        'Restored — Success!',
+        `"${entry.data.name}" has been restored successfully.`
+      );
     };
 
     window.permanentlyDeleteTrashItem = async function(trashId) {
@@ -4560,7 +4895,10 @@
       }
 
       renderAdminTrash();
-      showToast('Permanently deleted', 'info');
+      openSuccessActionModal(
+        'Permanently Deleted — Success!',
+        `"${entry.data.name}" has been permanently erased.`
+      );
     };
 
     window.renderAdminTrash = function() {
@@ -4628,7 +4966,7 @@
     };
 
     // ==========================================
-    // 17. SHOP & PRODUCT MODALS (BARCODE + BRAND LOGO + PROD IMG + SIZES)
+    // 18. SHOP & PRODUCT MODALS
     // ==========================================
     window.openAddShopModal = function() {
       document.getElementById('shop-modal-title').textContent = 'Register New Retail Shop';
@@ -4664,6 +5002,16 @@
       const area = document.getElementById('shop-area-input').value.trim();
       const owner = document.getElementById('shop-owner-input').value.trim();
 
+      const ok = await openConfirmPopup({
+        title: editId ? `Confirm Update Shop "${name}"?` : `Confirm Add New Shop "${name}"?`,
+        message: editId
+          ? `Save changes for "${name}" (${area} • ${phone})?`
+          : `Register "${name}" (${area} • ${phone}) in the Shops Directory?`,
+        okText: editId ? 'Save Changes' : 'Add Shop',
+        variant: 'primary'
+      });
+      if (!ok) return;
+
       let shopObj;
       if (editId) {
         shopObj = state.shops.find((s) => s.id === editId);
@@ -4687,7 +5035,12 @@
         try { await setDoc(doc(db, 'workspaces', state.workspaceId, 'shops', shopObj.id), shopObj); } catch (e) {}
       }
 
-      showToast(editId ? 'Shop updated!' : 'New shop added!', 'success');
+      openSuccessActionModal(
+        editId ? 'Shop Updated — Success!' : 'New Shop Added — Success!',
+        editId
+          ? `Shop "${name}" details have been updated successfully.`
+          : `Shop "${name}" has been added to the directory successfully.`
+      );
     };
 
     window.autofillBrandImageIfExists = function(brandName) {
@@ -4808,6 +5161,16 @@
         return;
       }
 
+      const ok = await openConfirmPopup({
+        title: editId ? `Confirm Save Changes to "${name}"?` : `Confirm Add New Product "${name}"?`,
+        message: editId
+          ? `Save updates for "${brand} — ${name}" across ${rows.length} pack size(s)?`
+          : `Add "${brand} — ${name}" with ${rows.length} pack size(s) to the catalog?`,
+        okText: editId ? 'Save Product' : 'Add Product',
+        variant: 'primary'
+      });
+      if (!ok) return;
+
       const variants = rows.map((row) => ({
         id: row.dataset.variantId,
         size: row.querySelector('.var-size').value.trim(),
@@ -4881,7 +5244,12 @@
         try { await setDoc(doc(db, 'workspaces', state.workspaceId, 'products', savedProd.id), savedProd); } catch (e) {}
       }
 
-      showToast(editId ? 'Product updated!' : 'Product added!', 'success');
+      openSuccessActionModal(
+        editId ? 'Product Updated — Success!' : 'Product Added — Success!',
+        editId
+          ? `Product "${brand} — ${name}" has been updated successfully.`
+          : `Product "${brand} — ${name}" has been added to inventory successfully.`
+      );
     };
 
     window.handleImageFileUpload = function(event, urlInputId, previewImgId, maxDim = 240) {
@@ -4911,7 +5279,7 @@
     };
 
     // ==========================================
-    // 18. TOAST & UTILITIES
+    // 19. TOAST & UTILITIES
     // ==========================================
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
@@ -4952,6 +5320,7 @@
       renderShopsDirectory();
       renderCatalogView();
       updateFloatingCartAndDrawer();
+      if (!document.getElementById('view-todaysales').classList.contains('hidden')) renderPublicTodaySales();
       if (!document.getElementById('view-returns').classList.contains('hidden')) renderReturnsPage();
       if (!document.getElementById('view-alerts').classList.contains('hidden')) renderAlertsPage();
       if (state.isAdminUnlocked && !document.getElementById('view-admin').classList.contains('hidden')) {
