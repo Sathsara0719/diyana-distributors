@@ -52,24 +52,68 @@
       touch-action: pan-y pinch-zoom;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: auto;
+      background-color: #eef3fb;
       background-image:
-        radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.06) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.06) 0px, transparent 50%);
+        radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.13) 0px, transparent 48%),
+        radial-gradient(at 100% 5%, rgba(16, 185, 129, 0.11) 0px, transparent 45%),
+        radial-gradient(at 50% 100%, rgba(99, 102, 241, 0.09) 0px, transparent 50%);
+      background-attachment: fixed;
     }
     .fixed {
       overscroll-behavior: contain;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .card-press { transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease; }
-    .card-press:active { transform: scale(0.985); }
+
+    /* Glassmorphism Surface & Card Polish */
+    .glass-card,
+    main .bg-white.rounded-2xl,
+    main .bg-white.rounded-3xl {
+      background-color: rgba(255, 255, 255, 0.78) !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-color: rgba(255, 255, 255, 0.75);
+      box-shadow: 0 8px 28px -6px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+    header {
+      background-color: rgba(255, 255, 255, 0.76) !important;
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border-bottom-color: rgba(226, 232, 240, 0.8) !important;
+      box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05);
+    }
+    nav.md\:hidden {
+      background-color: rgba(255, 255, 255, 0.84) !important;
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+    }
+
+    /* Smooth Card Hover & Press Animations */
+    .card-press {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    @media (hover: hover) {
+      .card-press:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 30px -10px rgba(37, 99, 235, 0.16), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+      }
+    }
+    .card-press:active { transform: scale(0.982); }
+
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    main:not(.hidden) {
+      animation: fadeSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
 
     @keyframes slideDownBanner {
       0% { opacity: 0; transform: translateY(-18px) scale(0.97); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     .modern-notif-enter {
-      animation: slideDownBanner 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: slideDownBanner 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     @media print {
@@ -215,7 +259,7 @@
           </div>
 
           <!-- Global Search Input -->
-          <div id="global-search-wrapper" class="flex-1 max-w-xl relative">
+          <div id="global-search-wrapper" class="hidden md:block flex-1 max-w-xl relative">
             <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
             <input
               type="text"
@@ -321,6 +365,21 @@
           </button>
         </div>
 
+        <!-- Mobile-Only Full-Width Search Bar (Shops) -->
+        <div class="md:hidden mb-3.5 relative">
+          <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+          <input
+            type="text"
+            id="mobile-shops-search-input"
+            oninput="handleHeaderSearch(this.value)"
+            placeholder="Search shops by name, phone or area..."
+            class="w-full pl-10 pr-9 py-2.5 bg-white/85 backdrop-blur-md border border-white/80 rounded-2xl text-sm shadow-sm focus:bg-white focus:border-brand-500 focus:outline-none transition"
+          />
+          <button id="clear-mobile-shops-search" onclick="clearHeaderSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
         <!-- User-Side Overdue Shops Section (Shop-Wise Settlement) -->
         <div id="overdue-shops-section" class="hidden mb-5"></div>
 
@@ -360,6 +419,21 @@
             <i data-lucide="layers" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
             <span>Categories</span>
             <span id="sec-count-categories" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-700">0</span>
+          </button>
+        </div>
+
+        <!-- Mobile-Only Full-Width Search Bar (Catalog) -->
+        <div class="md:hidden mb-3.5 relative">
+          <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+          <input
+            type="text"
+            id="mobile-catalog-search-input"
+            oninput="handleHeaderSearch(this.value)"
+            placeholder="Search brands, items, sizes or barcodes..."
+            class="w-full pl-10 pr-9 py-2.5 bg-white/85 backdrop-blur-md border border-white/80 rounded-2xl text-sm shadow-sm focus:bg-white focus:border-brand-500 focus:outline-none transition"
+          />
+          <button id="clear-mobile-catalog-search" onclick="clearHeaderSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
+            <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
 
@@ -3113,10 +3187,11 @@
       const adminHeaderBadge = document.getElementById('admin-header-badge');
       if (viewName === 'admin') {
         globalSearchWrap.classList.add('hidden');
+        globalSearchWrap.classList.remove('md:block');
         adminHeaderBadge.classList.remove('hidden');
         adminHeaderBadge.classList.add('flex');
       } else {
-        globalSearchWrap.classList.remove('hidden');
+        globalSearchWrap.classList.add('hidden', 'md:block');
         adminHeaderBadge.classList.add('hidden');
         adminHeaderBadge.classList.remove('flex');
       }
@@ -3153,9 +3228,17 @@
 
     window.handleHeaderSearch = function(val) {
       state.searchQuery = val.trim();
-      const clearBtn = document.getElementById('clear-header-search');
-      if (state.searchQuery) clearBtn.classList.remove('hidden');
-      else clearBtn.classList.add('hidden');
+      ['header-search-input', 'mobile-shops-search-input', 'mobile-catalog-search-input'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && el.value !== val) el.value = val;
+      });
+      ['clear-header-search', 'clear-mobile-shops-search', 'clear-mobile-catalog-search'].forEach((id) => {
+        const btn = document.getElementById(id);
+        if (btn) {
+          if (state.searchQuery) btn.classList.remove('hidden');
+          else btn.classList.add('hidden');
+        }
+      });
 
       if (!document.getElementById('view-shops').classList.contains('hidden')) {
         renderShopsDirectory();
@@ -3166,8 +3249,14 @@
 
     window.clearHeaderSearch = function() {
       state.searchQuery = '';
-      document.getElementById('header-search-input').value = '';
-      document.getElementById('clear-header-search').classList.add('hidden');
+      ['header-search-input', 'mobile-shops-search-input', 'mobile-catalog-search-input'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      ['clear-header-search', 'clear-mobile-shops-search', 'clear-mobile-catalog-search'].forEach((id) => {
+        const btn = document.getElementById(id);
+        if (btn) btn.classList.add('hidden');
+      });
       renderShopsDirectory();
       renderCatalogView();
     };
