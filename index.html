@@ -263,16 +263,16 @@
 
       <!-- Sticky Top Header -->
       <header style="padding-top: var(--safe-top);" class="sticky top-2 sm:top-3 z-20 mx-2.5 sm:mx-6 mt-2 sm:mt-3 rounded-3xl sm:rounded-full bg-white/82 backdrop-blur-2xl border border-white/95 shadow-[0_12px_32px_rgba(37,99,235,0.09)]">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+        <div class="max-w-7xl mx-auto px-2.5 sm:px-6 py-2 sm:py-3 flex items-center justify-between gap-1.5 sm:gap-2">
 
           <!-- Mobile Brand -->
-          <div class="flex items-center gap-2.5 md:hidden shrink-0">
-            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-600 to-emerald-500 text-white flex items-center justify-center font-black text-base tracking-tight shadow-md ring-2 ring-brand-100">DD</div>
-            <div>
-              <div class="font-black text-sm text-slate-900 leading-tight tracking-tight">Diyana Distributors</div>
-              <div class="flex items-center gap-1.5 mt-0.5">
-                <span id="mobile-sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                <span id="mobile-sync-text" class="text-[10px] font-bold text-slate-500">Local</span>
+          <div class="flex items-center gap-2 md:hidden min-w-0 flex-1">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-brand-600 to-emerald-500 text-white flex items-center justify-center font-black text-xs tracking-tight shadow-md ring-2 ring-brand-100 shrink-0">DD</div>
+            <div class="min-w-0">
+              <div class="font-black text-xs text-slate-900 leading-tight tracking-tight truncate">Diyana Distributors</div>
+              <div class="flex items-center gap-1 mt-0.5">
+                <span id="mobile-sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+                <span id="mobile-sync-text" class="text-[9px] font-bold text-slate-500 truncate">Local</span>
               </div>
             </div>
           </div>
@@ -300,25 +300,25 @@
           </div>
 
           <!-- Right Actions: Barcode Scan + Alerts Bell + Lock + Cart Button -->
-          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button onclick="openBarcodeScannerModal('BILLING')" title="Scan Barcode to Add Item" class="h-10 px-3 sm:px-3.5 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white flex items-center gap-1.5 text-xs font-bold shadow-md shadow-indigo-500/25 transition">
-              <i data-lucide="scan-barcode" class="w-4 h-4 text-emerald-300"></i>
+          <div class="flex items-center gap-1 sm:gap-2 shrink-0 pr-0.5 sm:pr-0">
+            <button onclick="openBarcodeScannerModal('BILLING')" title="Scan Barcode to Add Item" class="h-8 w-8 sm:h-10 sm:w-auto sm:px-3.5 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white flex items-center justify-center gap-1.5 text-xs font-bold shadow-md shadow-indigo-500/25 transition">
+              <i data-lucide="scan-barcode" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-300"></i>
               <span class="hidden sm:inline">Scan</span>
             </button>
 
-            <button onclick="switchMainView('alerts')" title="System Alerts" class="relative w-10 h-10 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center transition">
-              <i data-lucide="bell" class="w-4 h-4"></i>
-              <span id="header-alerts-badge" class="absolute -top-1 -right-1 bg-rose-600 text-white text-[10px] font-extrabold px-1.5 py-0.2 rounded-full shadow-xs">0</span>
+            <button onclick="switchMainView('alerts')" title="System Alerts" class="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center transition">
+              <i data-lucide="bell" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+              <span id="header-alerts-badge" class="absolute -top-1 -right-1 bg-rose-600 text-white text-[9px] sm:text-[10px] font-extrabold px-1 sm:px-1.5 py-0.2 rounded-full shadow-xs">0</span>
             </button>
 
-            <button onclick="lockAppGate()" title="Lock App Screen" class="w-10 h-10 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 flex items-center justify-center transition">
-              <i data-lucide="lock" class="w-4 h-4"></i>
+            <button onclick="lockAppGate()" title="Lock App Screen" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 flex items-center justify-center transition">
+              <i data-lucide="lock" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
             </button>
 
-            <button onclick="toggleCartDrawer(true)" class="relative min-h-[40px] px-3.5 py-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white flex items-center gap-1.5 text-xs font-bold shadow-md shadow-emerald-500/25 transition">
-              <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+            <button onclick="toggleCartDrawer(true)" class="relative h-8 sm:min-h-[40px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white flex items-center gap-1 sm:gap-1.5 text-xs font-bold shadow-md shadow-emerald-500/25 transition">
+              <i data-lucide="shopping-cart" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
               <span class="hidden sm:inline">Bill</span>
-              <span id="header-cart-badge" class="bg-white text-emerald-800 font-extrabold text-[11px] px-1.5 py-0.2 rounded-full">0</span>
+              <span id="header-cart-badge" class="bg-white text-emerald-800 font-extrabold text-[10px] sm:text-[11px] px-1.5 py-0.2 rounded-full">0</span>
             </button>
           </div>
         </div>
