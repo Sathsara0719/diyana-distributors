@@ -52,11 +52,12 @@
       touch-action: pan-y pinch-zoom;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: auto;
-      background-color: #eef3fb;
+      background-color: #eef2ff;
       background-image:
-        radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.13) 0px, transparent 48%),
-        radial-gradient(at 100% 5%, rgba(16, 185, 129, 0.11) 0px, transparent 45%),
-        radial-gradient(at 50% 100%, rgba(99, 102, 241, 0.09) 0px, transparent 50%);
+        radial-gradient(at 5% 5%, rgba(59, 130, 246, 0.22) 0px, transparent 45%),
+        radial-gradient(at 95% 8%, rgba(16, 185, 129, 0.18) 0px, transparent 42%),
+        radial-gradient(at 85% 92%, rgba(168, 85, 247, 0.18) 0px, transparent 46%),
+        radial-gradient(at 15% 88%, rgba(245, 158, 11, 0.12) 0px, transparent 45%);
       background-attachment: fixed;
     }
     .fixed {
@@ -65,47 +66,65 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Glassmorphism Surface & Card Polish */
-    .glass-card,
+    /* Colorful Bento-Pill Frosted Glass System */
     main .bg-white.rounded-2xl,
-    main .bg-white.rounded-3xl {
-      background-color: rgba(255, 255, 255, 0.78) !important;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-color: rgba(255, 255, 255, 0.75);
-      box-shadow: 0 8px 28px -6px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-    }
-    header {
-      background-color: rgba(255, 255, 255, 0.76) !important;
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
-      border-bottom-color: rgba(226, 232, 240, 0.8) !important;
-      box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05);
-    }
-    nav.md\:hidden {
+    main .bg-white.rounded-3xl,
+    main .bg-white.rounded-xl {
       background-color: rgba(255, 255, 255, 0.84) !important;
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(20px) saturate(175%);
+      -webkit-backdrop-filter: blur(20px) saturate(175%);
+      border-radius: 1.5rem;
+      border-color: rgba(255, 255, 255, 0.92) !important;
+      box-shadow: 0 12px 32px -10px rgba(37, 99, 235, 0.11), 0 4px 12px -4px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
 
-    /* Smooth Card Hover & Press Animations */
+    /* Frosted Glass Modals & Drawers */
+    .fixed > .bg-white.rounded-2xl,
+    .fixed > .bg-white.rounded-3xl,
+    #cart-drawer {
+      background-color: rgba(255, 255, 255, 0.90) !important;
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-color: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 28px 64px -12px rgba(15, 23, 42, 0.26);
+    }
+    .fixed:not(.hidden) > .bg-white.rounded-2xl,
+    .fixed:not(.hidden) > .bg-white.rounded-3xl {
+      animation: modalPopIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* Glass Inputs */
+    main input:not([type="checkbox"]):not([type="radio"]),
+    main select,
+    main textarea {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: all 0.18s ease;
+    }
+
+    /* Smooth Card Hover, Press & View Transitions */
     .card-press {
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
     }
     @media (hover: hover) {
       .card-press:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 14px 30px -10px rgba(37, 99, 235, 0.16), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+        transform: translateY(-3px);
+        background-color: rgba(255, 255, 255, 0.88) !important;
+        box-shadow: 0 18px 36px -12px rgba(37, 99, 235, 0.18), 0 6px 14px -4px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
       }
     }
-    .card-press:active { transform: scale(0.982); }
+    .card-press:active { transform: scale(0.98); }
 
     @keyframes fadeSlideUp {
-      0% { opacity: 0; transform: translateY(10px); }
-      100% { opacity: 1; transform: translateY(0); }
+      0% { opacity: 0; transform: translateY(12px) scale(0.995); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes modalPopIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     main:not(.hidden) {
-      animation: fadeSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
     @keyframes slideDownBanner {
@@ -177,73 +196,73 @@
   <!-- ============================================================== -->
   <div class="min-h-screen flex flex-col md:flex-row">
 
-    <!-- Desktop Sidebar -->
-    <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-brand-900 text-white z-30 shadow-xl">
-      <div class="px-5 py-6 flex flex-col items-center text-center border-b border-slate-800/90 bg-gradient-to-b from-slate-950/70 to-transparent">
-        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-500 via-brand-600 to-emerald-500 text-white flex items-center justify-center font-black text-2xl tracking-tight shadow-lg shadow-brand-950/60 ring-2 ring-white/15 mb-3">
+    <!-- Desktop Sidebar (Light Frosted Bento Panel with Colorful Pill Nav) -->
+    <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-3 md:left-3 md:rounded-[28px] bg-white/85 backdrop-blur-2xl border border-white/95 text-slate-800 z-30 shadow-[0_20px_50px_rgba(37,99,235,0.10)] overflow-hidden">
+      <div class="px-5 py-6 flex flex-col items-center text-center border-b border-slate-200/70 bg-gradient-to-b from-blue-50/70 via-indigo-50/40 to-transparent">
+        <div class="w-16 h-16 rounded-full bg-gradient-to-br from-blue-600 via-indigo-600 to-emerald-500 text-white flex items-center justify-center font-black text-2xl tracking-tight shadow-lg shadow-indigo-500/30 ring-4 ring-white mb-3">
           DD
         </div>
-        <h1 class="font-black text-lg tracking-tight leading-snug text-white">Diyana Distributors</h1>
-        <span class="mt-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 text-[10px] font-extrabold uppercase tracking-wider">
+        <h1 class="font-black text-lg tracking-tight leading-snug text-slate-900">Diyana Distributors</h1>
+        <span class="mt-1.5 px-3 py-0.5 rounded-full bg-gradient-to-r from-blue-600/10 to-emerald-500/15 text-indigo-700 border border-indigo-200/80 text-[10px] font-extrabold uppercase tracking-wider">
           Kadawatha • POS & SFA
         </span>
       </div>
 
-      <div id="sidebar-active-shop-box" class="hidden mx-3 mt-4 p-3 rounded-xl bg-slate-800/90 border border-slate-700">
-        <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-emerald-400 font-bold mb-1">
+      <div id="sidebar-active-shop-box" class="hidden mx-3.5 mt-4 p-3 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50/80 border border-emerald-200/80">
+        <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-emerald-700 font-extrabold mb-1">
           <span>Active Shop</span>
-          <button onclick="switchMainView('shops')" class="text-slate-300 hover:text-white underline">Change</button>
+          <button onclick="switchMainView('shops')" class="text-indigo-600 hover:text-indigo-800 underline">Change</button>
         </div>
-        <div id="sidebar-active-shop-name" class="font-bold text-sm text-white truncate">Select a Shop</div>
+        <div id="sidebar-active-shop-name" class="font-extrabold text-sm text-slate-900 truncate">Select a Shop</div>
       </div>
 
-      <nav class="flex-1 px-3 py-5 space-y-1.5">
-        <button onclick="switchMainView('shops')" id="nav-desk-shops" class="nav-btn-desk w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold bg-brand-600 text-white shadow-sm transition">
+      <nav class="flex-1 px-3.5 py-5 space-y-1.5">
+        <button onclick="switchMainView('shops')" id="nav-desk-shops" class="nav-btn-desk w-full flex items-center justify-between px-4 py-3 rounded-full text-sm font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/30 transition-all">
           <span class="flex items-center gap-3"><i data-lucide="store" class="w-4 h-4"></i> Shops (Home)</span>
         </button>
 
-        <button onclick="openCatalogSection('ITEMS')" id="nav-desk-catalog" class="nav-btn-desk w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+        <button onclick="openCatalogSection('ITEMS')" id="nav-desk-catalog" class="nav-btn-desk w-full flex items-center justify-between px-4 py-3 rounded-full text-sm font-semibold text-slate-600 hover:bg-indigo-50/90 hover:text-indigo-700 transition-all">
           <span class="flex items-center gap-3"><i data-lucide="layout-grid" class="w-4 h-4"></i> Order Catalog</span>
         </button>
 
-        <button onclick="switchMainView('todaysales')" id="nav-desk-todaysales" class="nav-btn-desk w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+        <button onclick="switchMainView('todaysales')" id="nav-desk-todaysales" class="nav-btn-desk w-full flex items-center justify-between px-4 py-3 rounded-full text-sm font-semibold text-slate-600 hover:bg-indigo-50/90 hover:text-indigo-700 transition-all">
           <span class="flex items-center gap-3"><i data-lucide="receipt" class="w-4 h-4"></i> Today's Sales (1d)</span>
         </button>
 
-        <button onclick="switchMainView('returns')" id="nav-desk-returns" class="nav-btn-desk w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+        <button onclick="switchMainView('returns')" id="nav-desk-returns" class="nav-btn-desk w-full flex items-center justify-between px-4 py-3 rounded-full text-sm font-semibold text-slate-600 hover:bg-indigo-50/90 hover:text-indigo-700 transition-all">
           <span class="flex items-center gap-3"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Returns</span>
         </button>
 
-        <button onclick="switchMainView('alerts')" id="nav-desk-alerts" class="nav-btn-desk w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
-          <span class="flex items-center gap-3"><i data-lucide="bell-ring" class="w-4 h-4 text-rose-400"></i> Alerts Center</span>
+        <button onclick="switchMainView('alerts')" id="nav-desk-alerts" class="nav-btn-desk w-full flex items-center justify-between px-4 py-3 rounded-full text-sm font-semibold text-slate-600 hover:bg-rose-50/90 hover:text-rose-700 transition-all">
+          <span class="flex items-center gap-3"><i data-lucide="bell-ring" class="w-4 h-4 text-rose-500"></i> Alerts Center</span>
           <span id="desk-alerts-badge" class="hidden px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">0</span>
         </button>
 
-        <button onclick="requestAdminAccess()" id="nav-desk-admin" class="nav-btn-desk w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
-          <span class="flex items-center gap-3"><i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i> Admin Panel</span>
-          <span id="desk-admin-lock-wrap"><i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400"></i></span>
+        <button onclick="requestAdminAccess()" id="nav-desk-admin" class="nav-btn-desk w-full flex items-center justify-between px-4 py-3 rounded-full text-sm font-semibold text-slate-600 hover:bg-amber-50/90 hover:text-amber-800 transition-all">
+          <span class="flex items-center gap-3"><i data-lucide="shield-check" class="w-4 h-4 text-amber-500"></i> Admin Panel</span>
+          <span id="desk-admin-lock-wrap"><i data-lucide="lock" class="w-3.5 h-3.5 text-amber-500"></i></span>
         </button>
       </nav>
 
-      <div class="p-4 border-t border-slate-800 space-y-2.5 text-xs">
-        <div class="flex items-center justify-between bg-slate-800/80 px-3 py-2 rounded-xl">
-          <span class="flex items-center gap-2 text-slate-300">
+      <div class="p-4 border-t border-slate-200/70 space-y-2.5 text-xs bg-slate-50/60">
+        <div class="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-full border border-slate-200/80 shadow-2xs">
+          <span class="flex items-center gap-2 text-slate-700 font-semibold">
             <span id="sidebar-sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
             <span id="sidebar-sync-text">Local Mode</span>
           </span>
-          <span class="text-[10px] text-emerald-400 font-bold">Auto-Sync</span>
+          <span class="text-[10px] text-emerald-600 font-extrabold">Auto-Sync</span>
         </div>
-        <button onclick="lockAppGate()" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold flex items-center justify-center gap-1.5 transition">
+        <button onclick="lockAppGate()" class="w-full py-2.5 px-3.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
           <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400"></i> Lock App Screen
         </button>
       </div>
     </aside>
 
     <!-- Main Content Column -->
-    <div class="flex-1 md:pl-64 flex flex-col min-h-screen pb-24 md:pb-8">
+    <div class="flex-1 md:pl-[17.25rem] flex flex-col min-h-screen pb-28 md:pb-8">
 
       <!-- Sticky Top Header -->
-      <header style="padding-top: var(--safe-top);" class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200">
+      <header style="padding-top: var(--safe-top);" class="sticky top-2 sm:top-3 z-20 mx-2.5 sm:mx-6 mt-2 sm:mt-3 rounded-3xl sm:rounded-full bg-white/82 backdrop-blur-2xl border border-white/95 shadow-[0_12px_32px_rgba(37,99,235,0.09)]">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2">
 
           <!-- Mobile Brand -->
@@ -266,7 +285,7 @@
               id="header-search-input"
               oninput="handleHeaderSearch(this.value)"
               placeholder="Search shops, brands, items or barcodes..."
-              class="w-full pl-9 pr-8 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:border-brand-500 focus:outline-none transition"
+              class="w-full pl-10 pr-8 py-2.5 bg-slate-100/80 border border-slate-200/80 rounded-full text-xs sm:text-sm focus:bg-white focus:border-indigo-500 focus:outline-none transition"
             />
             <button id="clear-header-search" onclick="clearHeaderSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
               <i data-lucide="x" class="w-3.5 h-3.5"></i>
@@ -282,24 +301,24 @@
 
           <!-- Right Actions: Barcode Scan + Alerts Bell + Lock + Cart Button -->
           <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button onclick="openBarcodeScannerModal('BILLING')" title="Scan Barcode to Add Item" class="h-10 px-2.5 sm:px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white flex items-center gap-1.5 text-xs font-bold shadow-2xs transition">
-              <i data-lucide="scan-barcode" class="w-4 h-4 text-emerald-400"></i>
+            <button onclick="openBarcodeScannerModal('BILLING')" title="Scan Barcode to Add Item" class="h-10 px-3 sm:px-3.5 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white flex items-center gap-1.5 text-xs font-bold shadow-md shadow-indigo-500/25 transition">
+              <i data-lucide="scan-barcode" class="w-4 h-4 text-emerald-300"></i>
               <span class="hidden sm:inline">Scan</span>
             </button>
 
-            <button onclick="switchMainView('alerts')" title="System Alerts" class="relative w-10 h-10 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 flex items-center justify-center transition">
+            <button onclick="switchMainView('alerts')" title="System Alerts" class="relative w-10 h-10 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center transition">
               <i data-lucide="bell" class="w-4 h-4"></i>
-              <span id="header-alerts-badge" class="absolute -top-1 -right-1 bg-rose-600 text-white text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
+              <span id="header-alerts-badge" class="absolute -top-1 -right-1 bg-rose-600 text-white text-[10px] font-extrabold px-1.5 py-0.2 rounded-full shadow-xs">0</span>
             </button>
 
-            <button onclick="lockAppGate()" title="Lock App Screen" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center justify-center transition">
+            <button onclick="lockAppGate()" title="Lock App Screen" class="w-10 h-10 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 flex items-center justify-center transition">
               <i data-lucide="lock" class="w-4 h-4"></i>
             </button>
 
-            <button onclick="toggleCartDrawer(true)" class="relative min-h-[40px] px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white flex items-center gap-1.5 text-xs font-bold shadow-sm transition">
+            <button onclick="toggleCartDrawer(true)" class="relative min-h-[40px] px-3.5 py-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white flex items-center gap-1.5 text-xs font-bold shadow-md shadow-emerald-500/25 transition">
               <i data-lucide="shopping-cart" class="w-4 h-4"></i>
               <span class="hidden sm:inline">Bill</span>
-              <span id="header-cart-badge" class="bg-emerald-400 text-slate-950 font-extrabold text-[11px] px-1.5 py-0.2 rounded-full">0</span>
+              <span id="header-cart-badge" class="bg-white text-emerald-800 font-extrabold text-[11px] px-1.5 py-0.2 rounded-full">0</span>
             </button>
           </div>
         </div>
@@ -352,7 +371,7 @@
         </div>
 
         <!-- 2-Section Switcher Bar (All Shops | Overdue Shops) -->
-        <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-2xs mb-4 grid grid-cols-2 gap-2">
+        <div class="bg-white/85 backdrop-blur-xl p-1.5 rounded-full border border-white shadow-sm mb-4 grid grid-cols-2 gap-1.5">
           <button onclick="openShopsSection('ALL')" id="shop-sec-ALL" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-brand-600 text-white shadow-2xs flex items-center justify-center gap-1.5 transition">
             <i data-lucide="store" class="w-4 h-4"></i>
             <span>All Shops</span>
@@ -402,7 +421,7 @@
         </div>
 
         <!-- 3-Section Switcher Bar (Items | Brands | Categories) -->
-        <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-2xs mb-4 grid grid-cols-3 gap-1.5 sm:gap-2">
+        <div class="bg-white/85 backdrop-blur-xl p-1.5 rounded-full border border-white shadow-sm mb-4 grid grid-cols-3 gap-1.5">
           <button onclick="openCatalogSection('ITEMS')" id="cat-sec-ITEMS" class="py-2.5 px-2 sm:px-3 rounded-xl text-[11px] sm:text-sm font-extrabold bg-brand-600 text-white shadow-2xs flex items-center justify-center gap-1 sm:gap-1.5 transition">
             <i data-lucide="package" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
             <span>Items</span>
@@ -1148,7 +1167,7 @@
       </main>
 
       <!-- Subtle Footer Credit -->
-      <footer class="mt-auto border-t border-slate-200/80 bg-white/80 px-4 py-3 text-center text-[11px] text-slate-400">
+      <footer class="mt-auto mx-2.5 sm:mx-6 mb-2 rounded-2xl border border-white/70 bg-white/55 backdrop-blur-md px-4 py-3 text-center text-[11px] text-slate-500">
         Diyana Distributors • Kadawatha — <span class="text-slate-500 font-medium">Developed by Sasindu Sathsara</span>
       </footer>
 
@@ -1158,8 +1177,8 @@
   <!-- ============================================================== -->
   <!-- FLOATING LIVE CART BAR                                         -->
   <!-- ============================================================== -->
-  <div id="floating-cart-bar" style="bottom: calc(3.85rem + var(--safe-bottom));" class="hidden fixed md:bottom-5 inset-x-2.5 sm:inset-x-3 md:left-72 md:right-6 z-30 max-w-4xl mx-auto">
-    <button onclick="toggleCartDrawer(true)" class="w-full bg-brand-900 hover:bg-slate-800 text-white p-3 sm:p-3.5 sm:px-5 rounded-2xl shadow-2xl border border-slate-700 flex items-center justify-between gap-2.5 sm:gap-3 transition transform active:scale-[0.99]">
+  <div id="floating-cart-bar" style="bottom: calc(4.85rem + var(--safe-bottom));" class="hidden fixed md:bottom-5 inset-x-2.5 sm:inset-x-4 md:left-[18rem] md:right-6 z-30 max-w-4xl mx-auto">
+    <button onclick="toggleCartDrawer(true)" class="w-full bg-gradient-to-r from-indigo-700 via-blue-700 to-emerald-600 hover:from-indigo-800 hover:to-emerald-700 text-white p-2.5 sm:p-3 sm:px-5 rounded-full shadow-[0_16px_40px_rgba(37,99,235,0.35)] border border-white/25 flex items-center justify-between gap-2.5 sm:gap-3 transition-all transform active:scale-[0.985]">
       <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-brand-600 flex items-center justify-center text-white shrink-0 shadow-sm">
           <i data-lucide="shopping-cart" class="w-4 h-4 sm:w-5 sm:h-5"></i>
@@ -1184,7 +1203,7 @@
   </div>
 
   <!-- Mobile Bottom Navigation Bar (Includes Today's Sales 1-Day Tab) -->
-  <nav style="padding-bottom: calc(0.375rem + var(--safe-bottom));" class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex items-center justify-around pt-1.5 px-1 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+  <nav style="padding-bottom: calc(0.375rem + var(--safe-bottom));" class="md:hidden fixed bottom-2.5 inset-x-2.5 rounded-full bg-white/88 backdrop-blur-2xl border border-white/95 z-30 flex items-center justify-around pt-1.5 px-2 shadow-[0_14px_40px_rgba(37,99,235,0.16)]">
     <button onclick="switchMainView('shops')" id="nav-mob-shops" class="nav-btn-mob min-h-[44px] flex-1 flex flex-col items-center justify-center py-1 text-brand-600 font-bold">
       <i data-lucide="store" class="w-5 h-5 mb-0.5"></i>
       <span class="text-[10px]">Shops</span>
@@ -3197,11 +3216,11 @@
       }
 
       document.querySelectorAll('.nav-btn-desk').forEach((btn) => {
-        btn.className = 'nav-btn-desk w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition';
+        btn.className = 'nav-btn-desk w-full flex items-center justify-between px-4 py-3 rounded-full text-sm font-semibold text-slate-600 hover:bg-indigo-50/90 hover:text-indigo-700 transition-all';
       });
       const activeDesk = document.getElementById(`nav-desk-${viewName}`);
       if (activeDesk) {
-        activeDesk.className = 'nav-btn-desk w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold bg-brand-600 text-white shadow-sm transition';
+        activeDesk.className = 'nav-btn-desk w-full flex items-center justify-between px-4 py-3 rounded-full text-sm font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/30 transition-all';
       }
 
       document.querySelectorAll('.nav-btn-mob').forEach((btn) => {
@@ -3418,11 +3437,11 @@
       const btnOverdue = document.getElementById('shop-sec-OVERDUE');
       if (btnAll && btnOverdue) {
         if (state.shopsSection === 'ALL') {
-          btnAll.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-brand-600 text-white shadow-2xs flex items-center justify-center gap-1.5 transition';
-          btnOverdue.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 flex items-center justify-center gap-1.5 transition';
+          btnAll.className = 'py-2.5 px-3 rounded-full text-xs sm:text-sm font-extrabold bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-indigo-500/25 flex items-center justify-center gap-1.5 transition';
+          btnOverdue.className = 'py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:bg-rose-50 hover:text-rose-700 flex items-center justify-center gap-1.5 transition';
         } else {
-          btnAll.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center gap-1.5 transition';
-          btnOverdue.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-rose-600 text-white shadow-2xs flex items-center justify-center gap-1.5 transition';
+          btnAll.className = 'py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5 transition';
+          btnOverdue.className = 'py-2.5 px-3 rounded-full text-xs sm:text-sm font-extrabold bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-md shadow-rose-500/25 flex items-center justify-center gap-1.5 transition';
         }
       }
 
@@ -3632,8 +3651,8 @@
         const btn = document.getElementById(`cat-sec-${sec}`);
         if (!btn) return;
         btn.className = state.catalogSection === sec
-          ? 'py-2.5 px-2 sm:px-3 rounded-xl text-[11px] sm:text-sm font-extrabold bg-brand-600 text-white shadow-2xs flex items-center justify-center gap-1 sm:gap-1.5 transition'
-          : 'py-2.5 px-2 sm:px-3 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center gap-1 sm:gap-1.5 transition';
+          ? 'py-2.5 px-2 sm:px-3 rounded-full text-[11px] sm:text-sm font-extrabold bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/25 flex items-center justify-center gap-1 sm:gap-1.5 transition'
+          : 'py-2.5 px-2 sm:px-3 rounded-full text-[11px] sm:text-sm font-bold text-slate-600 hover:bg-indigo-50/80 flex items-center justify-center gap-1 sm:gap-1.5 transition';
       });
 
       const subBar = document.getElementById('catalog-sub-bar');
