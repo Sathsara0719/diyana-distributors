@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
@@ -277,6 +278,18 @@
             </div>
           </div>
         </div>
+        <!-- Active Shop Overdue Credit Warning Strip -->
+        <div id="shop-credit-warning-banner" class="hidden bg-amber-50 border-t border-amber-200 px-3 sm:px-6 py-2 text-xs text-amber-950">
+          <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 min-w-0">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0"></i>
+              <span id="shop-credit-warning-text" class="font-bold"></span>
+            </div>
+            <button onclick="switchMainView('alerts')" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] shrink-0">
+              View / Settle Credit
+            </button>
+          </div>
+        </div>
       </header>
 
       <!-- ============================================================== -->
@@ -293,6 +306,23 @@
             <i data-lucide="plus-circle" class="w-4 h-4"></i> Add New Shop
           </button>
         </div>
+
+        <!-- 2-Section Switcher Bar (All Shops | Overdue Shops) -->
+        <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-2xs mb-4 grid grid-cols-2 gap-2">
+          <button onclick="openShopsSection('ALL')" id="shop-sec-ALL" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-brand-600 text-white shadow-2xs flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="store" class="w-4 h-4"></i>
+            <span>All Shops</span>
+            <span id="shop-sec-count-all" class="px-1.5 py-0.2 rounded-full text-[10px] bg-white/20">0</span>
+          </button>
+          <button onclick="openShopsSection('OVERDUE')" id="shop-sec-OVERDUE" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="clock-alert" class="w-4 h-4 text-rose-500"></i>
+            <span>Overdue Shops</span>
+            <span id="shop-sec-count-overdue" class="px-1.5 py-0.2 rounded-full text-[10px] bg-rose-100 text-rose-700">0</span>
+          </button>
+        </div>
+
+        <!-- User-Side Overdue Shops Section (Shop-Wise Settlement) -->
+        <div id="overdue-shops-section" class="hidden mb-5"></div>
 
         <div id="shop-area-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-3"></div>
         <div id="shops-directory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
@@ -715,6 +745,29 @@
           </div>
         </div>
 
+        <!-- Expenses & Net Profit Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4 mb-5">
+          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-rose-200/80 shadow-2xs flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-semibold text-rose-700">Period Expenses (Fuel, Van, Other)</div>
+              <div id="admin-kpi-expenses" class="text-base sm:text-xl font-extrabold text-rose-700 mt-0.5">Rs. ••••••</div>
+            </div>
+            <button onclick="switchAdminSubTab('expenses')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 shrink-0">
+              + Add Expense
+            </button>
+          </div>
+
+          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-emerald-200/80 shadow-2xs flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-semibold text-emerald-800">Net Profit (Our Profit − Expenses)</div>
+              <div id="admin-kpi-net-profit" class="text-base sm:text-xl font-extrabold text-emerald-700 mt-0.5">Rs. ••••••</div>
+            </div>
+            <span class="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 shrink-0">
+              <i data-lucide="wallet" class="w-5 h-5"></i>
+            </span>
+          </div>
+        </div>
+
         <!-- Best-Selling Products Leaderboard Widget -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-5 shadow-2xs">
           <div class="flex items-center justify-between gap-2 mb-3">
@@ -747,6 +800,9 @@
           </button>
           <button onclick="switchAdminSubTab('history')" id="admin-sub-history" class="admin-sub-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 shrink-0 flex items-center gap-1.5 transition">
             <i data-lucide="history" class="w-4 h-4"></i> Sales & Invoice History
+          </button>
+          <button onclick="switchAdminSubTab('expenses')" id="admin-sub-expenses" class="admin-sub-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 shrink-0 flex items-center gap-1.5 transition">
+            <i data-lucide="wallet" class="w-4 h-4 text-rose-500"></i> Expenses
           </button>
           <button onclick="switchAdminSubTab('trash')" id="admin-sub-trash" class="admin-sub-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 shrink-0 flex items-center gap-1.5 transition">
             <i data-lucide="trash-2" class="w-4 h-4 text-rose-500"></i> Trash Bin (30d)
@@ -879,6 +935,56 @@
           <div id="admin-history-list" class="space-y-3"></div>
         </div>
 
+        <!-- ADMIN SUB-TAB: DAILY EXPENSES TRACKER -->
+        <div id="admin-panel-expenses" class="hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5">
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs">
+                <h3 class="font-extrabold text-sm text-slate-900 mb-1">Record Business Expense</h3>
+                <p class="text-[11px] text-slate-500 mb-4">Fuel, van repairs, meals, warehouse rent or other costs deducted from Gross Profit.</p>
+                <form onsubmit="handleExpenseSubmit(event)" class="space-y-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Expense Category *</label>
+                    <select id="expense-category-input" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+                      <option value="Fuel & Transport">Fuel & Transport</option>
+                      <option value="Van Repair & Service">Van Repair & Service</option>
+                      <option value="Meals & Rep Allowance">Meals & Rep Allowance</option>
+                      <option value="Warehouse & Utilities">Warehouse & Utilities</option>
+                      <option value="Other Expense">Other Expense</option>
+                    </select>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs font-bold text-slate-700 mb-1">Amount (Rs.) *</label>
+                      <input type="number" step="0.01" min="1" id="expense-amount-input" required placeholder="e.g., 2500" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-slate-700 mb-1">Date *</label>
+                      <input type="date" id="expense-date-input" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Note / Description</label>
+                    <input type="text" id="expense-note-input" placeholder="e.g., Diesel for Kadawatha route" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                  </div>
+                  <button type="submit" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-sm shadow-sm transition">
+                    Save Expense
+                  </button>
+                </form>
+              </div>
+            </div>
+            <div class="lg:col-span-7">
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <h3 class="font-extrabold text-sm text-slate-900">Expenses Log (Filtered by Selected Period)</h3>
+                  <span id="expenses-period-total-badge" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-extrabold">Rs. 0.00</span>
+                </div>
+                <div id="admin-expenses-list" class="space-y-2.5 max-h-[480px] overflow-y-auto"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- ADMIN SUB-TAB 6: 30-DAY AUTO-DELETE TRASH BIN -->
         <div id="admin-panel-trash" class="hidden">
           <div class="bg-gradient-to-r from-rose-50 via-red-50/70 to-amber-50/50 border border-rose-200 rounded-2xl p-4 mb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-2xs">
@@ -939,6 +1045,28 @@
               <button onclick="disconnectFirebase()" id="disconnect-cloud-btn" class="hidden px-3.5 py-2.5 rounded-xl text-xs font-bold text-rose-600 border border-rose-200 hover:bg-rose-50">
                 Disconnect
               </button>
+            </div>
+          </div>
+
+          <!-- Full JSON Backup & Restore -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-3 mt-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="database-backup" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-base text-slate-900">Full Data Backup & Restore (.json)</h3>
+                <p class="text-xs text-slate-500">Download a complete offline backup of all shops, products, bills, returns, expenses & trash.</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button type="button" onclick="exportFullBackupJSON()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i> Download Full Backup (.json)
+              </button>
+              <label class="cursor-pointer bg-slate-800 hover:bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2">
+                <i data-lucide="upload" class="w-4 h-4"></i> Restore Backup (.json)
+                <input type="file" accept=".json,application/json" onchange="importFullBackupJSON(event)" class="hidden">
+              </label>
             </div>
           </div>
         </div>
@@ -1051,23 +1179,34 @@
     <div class="p-4 bg-slate-50 border-t border-slate-200 space-y-3">
       <div>
         <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Payment Option</span>
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-3 gap-1.5">
           <label class="cursor-pointer">
             <input type="radio" name="checkout-payment-method" value="CASH" checked onchange="toggleCreditNoteBadge()" class="peer sr-only">
-            <div class="py-2 px-3 rounded-xl border-2 border-slate-200 bg-white peer-checked:border-emerald-600 peer-checked:bg-emerald-50 flex items-center justify-center gap-1.5 text-xs font-extrabold text-slate-700 peer-checked:text-emerald-800 transition">
-              <i data-lucide="banknote" class="w-4 h-4"></i> Cash Payment
+            <div class="py-2 px-2 rounded-xl border-2 border-slate-200 bg-white peer-checked:border-emerald-600 peer-checked:bg-emerald-50 flex items-center justify-center gap-1 text-[11px] font-extrabold text-slate-700 peer-checked:text-emerald-800 transition">
+              <i data-lucide="banknote" class="w-3.5 h-3.5"></i> Cash
             </div>
           </label>
           <label class="cursor-pointer">
             <input type="radio" name="checkout-payment-method" value="CREDIT" onchange="toggleCreditNoteBadge()" class="peer sr-only">
-            <div class="py-2 px-3 rounded-xl border-2 border-slate-200 bg-white peer-checked:border-amber-600 peer-checked:bg-amber-50 flex items-center justify-center gap-1.5 text-xs font-extrabold text-slate-700 peer-checked:text-amber-800 transition">
-              <i data-lucide="clock" class="w-4 h-4"></i> Credit (7-Day Alert)
+            <div class="py-2 px-2 rounded-xl border-2 border-slate-200 bg-white peer-checked:border-amber-600 peer-checked:bg-amber-50 flex items-center justify-center gap-1 text-[11px] font-extrabold text-slate-700 peer-checked:text-amber-800 transition">
+              <i data-lucide="clock" class="w-3.5 h-3.5"></i> Credit (7d)
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="checkout-payment-method" value="CHEQUE" onchange="toggleCreditNoteBadge()" class="peer sr-only">
+            <div class="py-2 px-2 rounded-xl border-2 border-slate-200 bg-white peer-checked:border-indigo-600 peer-checked:bg-indigo-50 flex items-center justify-center gap-1 text-[11px] font-extrabold text-slate-700 peer-checked:text-indigo-800 transition">
+              <i data-lucide="file-check" class="w-3.5 h-3.5"></i> Cheque
             </div>
           </label>
         </div>
         <p id="credit-due-hint" class="hidden text-[11px] text-amber-800 bg-amber-100/70 px-2.5 py-1 rounded-lg mt-1.5 font-medium">
           An alert will automatically trigger in Alerts Center after 7 days if unpaid.
         </p>
+        <div id="cheque-details-box" class="hidden mt-2 p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200 grid grid-cols-3 gap-1.5">
+          <input type="text" id="checkout-cheque-no" placeholder="Cheque No" class="px-2 py-1.5 bg-white border border-indigo-200 rounded-lg text-[11px] font-bold">
+          <input type="text" id="checkout-cheque-bank" placeholder="Bank (e.g. BOC)" class="px-2 py-1.5 bg-white border border-indigo-200 rounded-lg text-[11px]">
+          <input type="date" id="checkout-cheque-date" class="px-1.5 py-1.5 bg-white border border-indigo-200 rounded-lg text-[11px]">
+        </div>
       </div>
 
       <div class="space-y-1.5 text-xs sm:text-sm">
@@ -1419,14 +1558,68 @@
         <div id="thermal-print-area" style="width: 58mm; max-width: 100%;" class="bg-white text-black font-mono p-3 shadow-md text-[11px] leading-snug"></div>
       </div>
 
-      <div class="p-4 bg-white border-t border-slate-200 flex gap-2.5">
-        <button type="button" onclick="window.print()" class="flex-1 py-3 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold rounded-xl shadow-md flex items-center justify-center gap-2 text-sm transition">
+      <div class="p-4 bg-white border-t border-slate-200 flex gap-2">
+        <button type="button" onclick="window.print()" class="flex-1 py-3 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold rounded-xl shadow-md flex items-center justify-center gap-1.5 text-xs sm:text-sm transition">
           <i data-lucide="printer" class="w-4 h-4"></i> Print Bill Now
         </button>
-        <button type="button" onclick="completeReceiptDone(true)" class="py-3 px-5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold rounded-xl shadow-md flex items-center justify-center gap-1.5 text-sm transition">
+        <button type="button" onclick="shareReceiptOnWhatsApp()" class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold rounded-xl shadow-md flex items-center justify-center gap-1.5 text-xs sm:text-sm transition">
+          <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp
+        </button>
+        <button type="button" onclick="completeReceiptDone(true)" class="py-3 px-4 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-extrabold rounded-xl shadow-md flex items-center justify-center gap-1 text-xs sm:text-sm transition">
           <i data-lucide="check" class="w-4 h-4"></i> Done
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODAL: PARTIAL / FULL CREDIT PAYMENT SETTLEMENT                -->
+  <!-- ============================================================== -->
+  <div id="credit-payment-modal" class="hidden fixed inset-0 z-[115] bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden border border-slate-200">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm">Record Credit Payment</h3>
+        <button type="button" onclick="document.getElementById('credit-payment-modal').classList.add('hidden')" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="submitCreditPaymentSettlement(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="cp-invoice-id">
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1 text-xs">
+          <div id="cp-shop-label" class="font-extrabold text-sm text-slate-900"></div>
+          <div class="flex justify-between text-slate-600"><span>Bill Total:</span><strong id="cp-bill-total"></strong></div>
+          <div class="flex justify-between text-emerald-700"><span>Paid / Return Deducted:</span><strong id="cp-paid-so-far"></strong></div>
+          <div class="flex justify-between text-rose-700 pt-1 border-t border-slate-200 font-extrabold"><span>Remaining Balance:</span><span id="cp-remaining-balance"></span></div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label class="block text-xs font-bold text-slate-700">Payment Amount (Rs.) *</label>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="setCreditPayPreset(0.5)" class="px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-extrabold transition">Half Pay (50%)</button>
+              <button type="button" onclick="setCreditPayPreset(1)" class="px-2 py-0.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[10px] font-extrabold transition">Full Pay</button>
+            </div>
+          </div>
+          <input type="number" step="0.01" min="1" id="cp-pay-amount" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-extrabold text-slate-900">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Method</label>
+            <select id="cp-pay-method" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+              <option value="CASH">Cash</option>
+              <option value="CHEQUE">Cheque</option>
+              <option value="BANK">Bank Transfer</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Note / Ref</label>
+            <input type="text" id="cp-pay-note" placeholder="Optional" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+          </div>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="document.getElementById('credit-payment-modal').classList.add('hidden')" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">Save Payment</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1456,7 +1649,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import {
-      getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, writeBatch
+      getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, writeBatch, runTransaction
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
@@ -1777,6 +1970,7 @@
       products: [],
       invoices: [],
       returns: [],
+      expenses: [],
       stockMovements: [],
       trash: [],
       seenAlertIds: [],
@@ -1784,6 +1978,7 @@
       activeShopId: null,
       cart: [],
       selectedShopArea: 'ALL',
+      shopsSection: 'ALL',
       catalogSection: 'ITEMS',
       selectedBrandFilter: null,
       selectedCategoryFilter: null,
@@ -1810,6 +2005,9 @@
     let unsubReturns = null;
     let unsubMovements = null;
     let unsubTrash = null;
+    let unsubExpenses = null;
+    let unsubSecurity = null;
+    let zxingReader = null;
     let isApplyingRemoteSnapshot = false;
     let confirmResolver = null;
     let bannerAutoHideTimer = null;
@@ -1871,6 +2069,7 @@
       const savedProducts = localStorage.getItem('diyana_products_v8');
       const savedInvoices = localStorage.getItem('diyana_invoices_v8');
       const savedReturns = localStorage.getItem('diyana_returns_v8');
+      const savedExpenses = localStorage.getItem('diyana_expenses_v8');
       const savedMovements = localStorage.getItem('diyana_movements_v8');
       const savedTrash = localStorage.getItem('diyana_trash_v8');
       const savedSeenAlerts = localStorage.getItem('diyana_seen_alerts_v8');
@@ -1879,6 +2078,7 @@
       state.products = savedProducts ? JSON.parse(savedProducts) : DEFAULT_PRODUCTS;
       state.invoices = savedInvoices ? JSON.parse(savedInvoices) : buildInitialSampleInvoices();
       state.returns = savedReturns ? JSON.parse(savedReturns) : buildInitialSampleReturns();
+      state.expenses = savedExpenses ? JSON.parse(savedExpenses) : [];
       state.stockMovements = savedMovements ? JSON.parse(savedMovements) : buildInitialSampleMovements();
       state.trash = savedTrash ? JSON.parse(savedTrash) : [];
       state.seenAlertIds = savedSeenAlerts ? JSON.parse(savedSeenAlerts) : [];
@@ -1905,14 +2105,34 @@
       setTimeout(() => document.getElementById('app-gate-password-input')?.focus(), 120);
     }
 
+    function toLocalDateYMD(isoStr) {
+      const d = new Date(isoStr);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getInvoiceRemainingBalance(inv) {
+      const total = Number(inv.shopTotal ?? inv.grandTotal ?? 0);
+      const paid = Number(inv.paidAmount ?? (inv.creditStatus === 'PAID' ? total : 0));
+      const retDed = Number(inv.returnDeducted ?? 0);
+      return Math.max(0, total - paid - retDed);
+    }
+
     function saveLocalState() {
-      localStorage.setItem('diyana_shops_v8', JSON.stringify(state.shops));
-      localStorage.setItem('diyana_products_v8', JSON.stringify(state.products));
-      localStorage.setItem('diyana_invoices_v8', JSON.stringify(state.invoices));
-      localStorage.setItem('diyana_returns_v8', JSON.stringify(state.returns));
-      localStorage.setItem('diyana_movements_v8', JSON.stringify(state.stockMovements));
-      localStorage.setItem('diyana_trash_v8', JSON.stringify(state.trash));
-      localStorage.setItem('diyana_seen_alerts_v8', JSON.stringify(state.seenAlertIds));
+      try {
+        localStorage.setItem('diyana_shops_v8', JSON.stringify(state.shops));
+        localStorage.setItem('diyana_products_v8', JSON.stringify(state.products));
+        localStorage.setItem('diyana_invoices_v8', JSON.stringify(state.invoices));
+        localStorage.setItem('diyana_returns_v8', JSON.stringify(state.returns));
+        localStorage.setItem('diyana_expenses_v8', JSON.stringify(state.expenses));
+        localStorage.setItem('diyana_movements_v8', JSON.stringify(state.stockMovements));
+        localStorage.setItem('diyana_trash_v8', JSON.stringify(state.trash));
+        localStorage.setItem('diyana_seen_alerts_v8', JSON.stringify(state.seenAlertIds));
+      } catch (err) {
+        showToast('Storage almost full! Use image URLs or download Backup.', 'error');
+      }
     }
 
     function logStockMovement({ type, productName, size, delta, newStock, note }) {
@@ -2015,9 +2235,16 @@
             barcodeScanRafId = requestAnimationFrame(scanLoop);
           };
           barcodeScanRafId = requestAnimationFrame(scanLoop);
+        } else if (window.ZXing && window.ZXing.BrowserMultiFormatReader) {
+          zxingReader = new window.ZXing.BrowserMultiFormatReader();
+          zxingReader.decodeFromVideoElement(videoEl, (result, err) => {
+            if (result && result.text && !modal.classList.contains('hidden')) {
+              inputEl.value = String(result.text).trim();
+              confirmScannedBarcode();
+            }
+          });
         } else {
           statusEl.textContent = 'Camera live. Enter or paste barcode code below.';
-          placeholderEl.classList.remove('hidden');
         }
       } catch (err) {
         statusEl.textContent = 'Camera permission denied/unavailable. Type or paste barcode below.';
@@ -2026,6 +2253,10 @@
     };
 
     window.closeBarcodeScannerModal = function() {
+      if (zxingReader) {
+        try { zxingReader.reset(); } catch (e) {}
+        zxingReader = null;
+      }
       if (barcodeScanRafId) {
         cancelAnimationFrame(barcodeScanRafId);
         barcodeScanRafId = null;
@@ -2120,26 +2351,46 @@
         });
       });
 
+      const todayYMD = toLocalDateYMD(new Date().toISOString());
       state.invoices.forEach((inv) => {
         if (inv.paymentMethod === 'CREDIT' && inv.creditStatus !== 'PAID') {
-          const ageMs = now - new Date(inv.timestamp).getTime();
-          const daysOld = Math.floor(ageMs / DAY_MS);
-          if (daysOld >= 7) {
-            const dueAmount = Number(inv.shopTotal ?? inv.grandTotal ?? 0);
-            alerts.push({
-              id: `alert_cred_${inv.id}`,
-              type: 'CREDIT_DUE',
-              badgeText: `Credit ${daysOld}d Overdue`,
-              title: `7-Day Credit Due: ${inv.shopName}`,
-              message: `Bill ${inv.invoiceNo} for Rs. ${dueAmount.toFixed(2)} is ${daysOld} days overdue (${inv.shopPhone || 'No phone'}).`,
-              invoiceId: inv.id,
-              invoiceNo: inv.invoiceNo,
-              shopName: inv.shopName,
-              shopPhone: inv.shopPhone,
-              amount: dueAmount,
-              daysOld
-            });
+          const remaining = getInvoiceRemainingBalance(inv);
+          if (remaining > 0) {
+            const ageMs = now - new Date(inv.timestamp).getTime();
+            const daysOld = Math.floor(ageMs / DAY_MS);
+            if (daysOld >= 7) {
+              alerts.push({
+                id: `alert_cred_${inv.id}`,
+                type: 'CREDIT_DUE',
+                badgeText: `Credit ${daysOld}d Overdue`,
+                title: `7-Day Credit Due: ${inv.shopName}`,
+                message: `Bill ${inv.invoiceNo} balance Rs. ${remaining.toFixed(2)} is ${daysOld} days overdue (${inv.shopPhone || 'No phone'}).`,
+                invoiceId: inv.id,
+                invoiceNo: inv.invoiceNo,
+                shopName: inv.shopName,
+                shopPhone: inv.shopPhone,
+                amount: remaining,
+                daysOld
+              });
+            }
           }
+        }
+        if (inv.paymentMethod === 'CHEQUE' && inv.chequeStatus !== 'CLEARED' && inv.chequeDate && inv.chequeDate <= todayYMD) {
+          const amt = Number(inv.shopTotal ?? inv.grandTotal ?? 0);
+          alerts.push({
+            id: `alert_chq_${inv.id}`,
+            type: 'CREDIT_DUE',
+            isCheque: true,
+            badgeText: `Cheque Due`,
+            title: `Cheque Realization Due: ${inv.shopName}`,
+            message: `Cheque #${inv.chequeNo || '-'} (${inv.chequeBank || 'Bank'}) for Rs. ${amt.toFixed(2)} is due on ${inv.chequeDate}.`,
+            invoiceId: inv.id,
+            invoiceNo: inv.invoiceNo,
+            shopName: inv.shopName,
+            shopPhone: inv.shopPhone,
+            amount: amt,
+            daysOld: 0
+          });
         }
       });
 
@@ -2259,36 +2510,43 @@
       if (!wrap) return;
 
       const meta = getAlertStyleMeta(alert.type);
+      const glowMap = {
+        OUT_OF_STOCK: 'from-rose-500 to-red-600',
+        LOW_STOCK: 'from-amber-400 to-orange-500',
+        CREDIT_DUE: 'from-indigo-500 to-blue-600'
+      };
+      const iconGlow = glowMap[alert.type] || 'from-brand-500 to-emerald-500';
       wrap.innerHTML = `
-        <div class="modern-notif-enter relative overflow-hidden rounded-2xl bg-white/98 backdrop-blur-md border border-slate-200/90 shadow-2xl">
-          <div class="h-1 w-full ${meta.accentBar}"></div>
-          <div class="p-3.5 flex items-start gap-3">
-            <div class="w-10 h-10 rounded-xl ${meta.iconBg} flex items-center justify-center shrink-0 mt-0.5">
+        <div class="modern-notif-enter relative overflow-hidden rounded-2xl bg-slate-950/95 backdrop-blur-xl text-white border border-white/15 shadow-[0_20px_50px_rgba(15,23,42,0.5)] flex">
+          <div class="w-1.5 shrink-0 bg-gradient-to-b ${iconGlow}"></div>
+          <div class="p-3.5 flex-1 flex items-start gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${iconGlow} text-white flex items-center justify-center shrink-0 mt-0.5 shadow-lg">
               <i data-lucide="${meta.iconName}" class="w-5 h-5"></i>
             </div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide ${meta.pillBg}">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-white/10 text-white border border-white/15">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                   ${escapeHtml(alert.badgeText)}
                 </span>
-                <span class="text-[10px] font-semibold text-slate-400">Alert</span>
+                <span class="text-[10px] font-medium text-slate-400">Live Notice</span>
               </div>
-              <h4 class="font-extrabold text-xs sm:text-sm text-slate-900 mt-1 leading-snug">
+              <h4 class="font-extrabold text-xs sm:text-sm text-white mt-1.5 leading-snug">
                 ${escapeHtml(alert.title)}
               </h4>
-              <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed line-clamp-2">
+              <p class="text-[11px] text-slate-300 mt-0.5 leading-relaxed line-clamp-2">
                 ${escapeHtml(alert.message)}
               </p>
               <div class="mt-2.5 flex items-center gap-2">
-                <button onclick="openAlertFromNotification('${escapeAttr(alert.id)}')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold ${meta.actionBtn} shadow-2xs transition">
-                  View Alert
+                <button onclick="openAlertFromNotification('${escapeAttr(alert.id)}')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-white text-slate-950 hover:bg-slate-100 shadow-sm transition">
+                  View Details
                 </button>
-                <button onclick="dismissModernAlertBanner()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                <button onclick="dismissModernAlertBanner()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white/10 hover:bg-white/20 text-slate-200 transition">
                   Dismiss
                 </button>
               </div>
             </div>
-            <button onclick="dismissModernAlertBanner()" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 shrink-0" title="Close">
+            <button onclick="dismissModernAlertBanner()" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 shrink-0" title="Close">
               <i data-lucide="x" class="w-4 h-4"></i>
             </button>
           </div>
@@ -2343,35 +2601,124 @@
       renderAlertsPage();
     };
 
-    window.markCreditInvoicePaid = async function(invoiceId) {
+    window.setCreditPayPreset = function(ratio) {
+      const invId = document.getElementById('cp-invoice-id').value;
+      const inv = state.invoices.find((i) => i.id === invId);
+      if (!inv) return;
+      const remaining = getInvoiceRemainingBalance(inv);
+      const val = Math.max(1, Math.round(remaining * ratio * 100) / 100);
+      document.getElementById('cp-pay-amount').value = val.toFixed(2);
+    };
+
+    window.markCreditInvoicePaid = function(invoiceId, defaultRatio = 1) {
       const inv = state.invoices.find((i) => i.id === invoiceId);
       if (!inv) return;
 
-      const amt = Number(inv.shopTotal ?? inv.grandTotal ?? 0).toFixed(2);
-      const ok = await openConfirmPopup({
-        title: 'Confirm Mark Credit Payment as Paid?',
-        message: `Confirm full cash settlement of Rs. ${amt} received from ${inv.shopName} (${inv.invoiceNo})?`,
-        okText: 'Confirm Paid',
-        variant: 'primary'
+      const total = Number(inv.shopTotal ?? inv.grandTotal ?? 0);
+      const remaining = getInvoiceRemainingBalance(inv);
+      const settled = total - remaining;
+      const initialPay = Math.max(1, Math.round(remaining * defaultRatio * 100) / 100);
+
+      document.getElementById('cp-invoice-id').value = inv.id;
+      document.getElementById('cp-shop-label').textContent = `${inv.shopName} (${inv.invoiceNo})`;
+      document.getElementById('cp-bill-total').textContent = `Rs. ${total.toFixed(2)}`;
+      document.getElementById('cp-paid-so-far').textContent = `Rs. ${settled.toFixed(2)}`;
+      document.getElementById('cp-remaining-balance').textContent = `Rs. ${remaining.toFixed(2)}`;
+      document.getElementById('cp-pay-amount').value = initialPay.toFixed(2);
+      document.getElementById('cp-pay-amount').max = remaining.toFixed(2);
+      document.getElementById('cp-pay-note').value = '';
+      document.getElementById('credit-payment-modal').classList.remove('hidden');
+      refreshIcons();
+    };
+
+    window.submitCreditPaymentSettlement = async function(event) {
+      event.preventDefault();
+      const invId = document.getElementById('cp-invoice-id').value;
+      const payAmt = Math.max(0, parseFloat(document.getElementById('cp-pay-amount').value) || 0);
+      const method = document.getElementById('cp-pay-method').value || 'CASH';
+      const note = document.getElementById('cp-pay-note').value.trim();
+
+      const inv = state.invoices.find((i) => i.id === invId);
+      if (!inv || payAmt <= 0) return;
+
+      const remaining = getInvoiceRemainingBalance(inv);
+      const applied = Math.min(remaining, payAmt);
+
+      if (!Array.isArray(inv.payments)) inv.payments = [];
+      inv.payments.push({
+        amount: applied,
+        method,
+        note,
+        date: new Date().toISOString()
       });
-      if (!ok) return;
+      inv.paidAmount = Number(inv.paidAmount || 0) + applied;
 
-      inv.creditStatus = 'PAID';
-      inv.paidAt = new Date().toISOString();
+      const newRemaining = getInvoiceRemainingBalance(inv);
+      if (newRemaining <= 0.01) {
+        inv.creditStatus = 'PAID';
+        inv.paidAt = new Date().toISOString();
+      } else {
+        inv.creditStatus = 'UNPAID';
+      }
+
       saveLocalState();
-
       if (db && state.isCloudConnected) {
         try { await setDoc(doc(db, 'workspaces', state.workspaceId, 'invoices', inv.id), inv); } catch (e) {}
       }
 
+      document.getElementById('credit-payment-modal').classList.add('hidden');
       updateAlertBadges();
       renderAlertsPage();
+      renderShopCreditWarning();
+      renderShopsDirectory();
       if (!document.getElementById('view-todaysales').classList.contains('hidden')) renderPublicTodaySales();
       if (state.isAdminUnlocked) renderAdminDashboard();
       openSuccessActionModal(
-        'Payment Marked Paid — Success!',
-        `Credit invoice ${inv.invoiceNo} from ${inv.shopName} (Rs. ${amt}) has been successfully marked as PAID.`
+        newRemaining <= 0.01 ? 'Credit Fully Paid!' : 'Partial Payment Recorded!',
+        newRemaining <= 0.01
+          ? `Invoice ${inv.invoiceNo} (${inv.shopName}) is now fully PAID.`
+          : `Recorded Rs. ${applied.toFixed(2)} for ${inv.invoiceNo}. Remaining balance: Rs. ${newRemaining.toFixed(2)}.`
       );
+    };
+
+    window.markChequeCleared = async function(invoiceId) {
+      const inv = state.invoices.find((i) => i.id === invoiceId);
+      if (!inv) return;
+      const ok = await openConfirmPopup({
+        title: 'Mark Cheque as Cleared?',
+        message: `Confirm Cheque #${inv.chequeNo || '-'} (${inv.shopName}) for Rs. ${Number(inv.shopTotal ?? inv.grandTotal).toFixed(2)} has realized in bank?`,
+        okText: 'Mark Cleared',
+        variant: 'primary'
+      });
+      if (!ok) return;
+      inv.chequeStatus = 'CLEARED';
+      saveLocalState();
+      if (db && state.isCloudConnected) {
+        try { await setDoc(doc(db, 'workspaces', state.workspaceId, 'invoices', inv.id), inv); } catch (e) {}
+      }
+      updateAlertBadges();
+      renderAlertsPage();
+      if (state.isAdminUnlocked) renderAdminDashboard();
+      openSuccessActionModal('Cheque Cleared!', `Cheque for ${inv.invoiceNo} marked as cleared.`);
+    };
+
+    function formatSLWhatsAppPhone(phone) {
+      const digits = String(phone || '').replace(/[^0-9]/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('94')) return digits;
+      if (digits.startsWith('0')) return '94' + digits.slice(1);
+      return '94' + digits;
+    }
+
+    window.sendWhatsAppCreditReminder = function(invoiceId) {
+      const inv = state.invoices.find((i) => i.id === invoiceId);
+      if (!inv) return;
+      const waPhone = formatSLWhatsAppPhone(inv.shopPhone);
+      if (!waPhone) return showToast('No valid phone number for this shop', 'error');
+      const bal = getInvoiceRemainingBalance(inv).toFixed(2);
+      const dateStr = new Date(inv.timestamp).toLocaleDateString('en-GB');
+      const msg = `*DIYANA DISTRIBUTORS - KADAWATHA*%0AHello ${encodeURIComponent(inv.shopName)},%0A%0APayment reminder for Credit Bill *${encodeURIComponent(inv.invoiceNo)}* dated ${encodeURIComponent(dateStr)}.%0ARemaining Balance: *Rs. ${bal}*%0A%0AThank you!`;
+      window.open(`https://wa.me/${waPhone}?text=${msg}`, '_blank');
     };
 
     function renderAlertsPage() {
@@ -2473,11 +2820,13 @@
                 <p class="text-xs text-slate-600 mt-1">${escapeHtml(alert.message)}</p>
               </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              ${cleanTel ? `<a href="tel:${escapeAttr(cleanTel)}" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1"><i data-lucide="phone" class="w-3.5 h-3.5"></i> Call</a>` : ''}
-              <button onclick="markCreditInvoicePaid('${alert.invoiceId}')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
-                Mark Paid
-              </button>
+            <div class="flex items-center gap-2 shrink-0 flex-wrap">
+              ${cleanTel ? `<a href="tel:${escapeAttr(cleanTel)}" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1"><i data-lucide="phone" class="w-3.5 h-3.5"></i> Call</a>` : ''}
+              ${!alert.isCheque && cleanTel ? `<button onclick="sendWhatsAppCreditReminder('${alert.invoiceId}')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp</button>` : ''}
+              ${alert.isCheque
+                ? `<button onclick="markChequeCleared('${alert.invoiceId}')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Mark Cleared</button>`
+                : `<button onclick="markCreditInvoicePaid('${alert.invoiceId}')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Pay / Settle</button>`
+              }
             </div>
           </div>
         `;
@@ -2543,6 +2892,7 @@
         state.products.forEach((p) => batch.set(doc(db, 'workspaces', workspaceId, 'products', p.id), p));
         state.invoices.forEach((i) => batch.set(doc(db, 'workspaces', workspaceId, 'invoices', i.id), i));
         state.returns.forEach((r) => batch.set(doc(db, 'workspaces', workspaceId, 'returns', r.id), r));
+        state.expenses.forEach((e) => batch.set(doc(db, 'workspaces', workspaceId, 'expenses', e.id), e));
         state.stockMovements.slice(0, 100).forEach((m) => batch.set(doc(db, 'workspaces', workspaceId, 'movements', m.id), m));
         state.trash.forEach((t) => batch.set(doc(db, 'workspaces', workspaceId, 'trash', t.id), t));
         await batch.commit();
@@ -2560,6 +2910,8 @@
         if (unsubReturns) unsubReturns();
         if (unsubMovements) unsubMovements();
         if (unsubTrash) unsubTrash();
+        if (unsubExpenses) unsubExpenses();
+        if (unsubSecurity) unsubSecurity();
 
         const shopsRef = collection(db, 'workspaces', workspaceId, 'shops');
         const productsRef = collection(db, 'workspaces', workspaceId, 'products');
@@ -2567,6 +2919,8 @@
         const returnsRef = collection(db, 'workspaces', workspaceId, 'returns');
         const movementsRef = collection(db, 'workspaces', workspaceId, 'movements');
         const trashRef = collection(db, 'workspaces', workspaceId, 'trash');
+        const expensesRef = collection(db, 'workspaces', workspaceId, 'expenses');
+        const securityDocRef = doc(db, 'workspaces', workspaceId, 'settings', 'security');
 
         let initialSeedChecked = false;
 
@@ -2644,6 +2998,25 @@
           purgeExpiredTrashItems();
           if (state.isAdminUnlocked && state.adminSubTab === 'trash') renderAdminTrash();
           isApplyingRemoteSnapshot = false;
+        });
+
+        unsubExpenses = onSnapshot(expensesRef, (snap) => {
+          isApplyingRemoteSnapshot = true;
+          const list = [];
+          snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+          list.sort((a, b) => new Date(b.date || b.timestamp) - new Date(a.date || a.timestamp));
+          state.expenses = list;
+          saveLocalState();
+          if (state.isAdminUnlocked) renderAdminDashboard();
+          isApplyingRemoteSnapshot = false;
+        });
+
+        unsubSecurity = onSnapshot(securityDocRef, (snap) => {
+          if (snap.exists()) {
+            const sec = snap.data();
+            if (sec.appGatePass) localStorage.setItem('diyana_app_gate_pass', sec.appGatePass);
+            if (sec.adminPass) localStorage.setItem('diyana_admin_pass', sec.adminPass);
+          }
         });
       } catch (e) {
         setSyncStatusUI(false);
@@ -2807,9 +3180,179 @@
       renderShopsDirectory();
     };
 
+    function renderOverdueShopsSection() {
+      const container = document.getElementById('overdue-shops-section');
+      if (!container) return;
+
+      const now = Date.now();
+      const overdueInvoices = state.invoices.filter((inv) => {
+        if (inv.paymentMethod !== 'CREDIT' || inv.creditStatus === 'PAID') return false;
+        return getInvoiceRemainingBalance(inv) > 0;
+      });
+
+      if (overdueInvoices.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-extrabold text-base text-slate-900">All Clear!</h3>
+            <p class="text-xs text-slate-500 mt-1">No unpaid credit or overdue shops right now.</p>
+            <button onclick="openShopsSection('ALL')" class="mt-4 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">
+              Back to All Shops
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const shopGroups = {};
+      overdueInvoices.forEach((inv) => {
+        const key = inv.shopId || inv.shopName;
+        const daysOld = Math.floor((now - new Date(inv.timestamp).getTime()) / DAY_MS);
+        const rem = getInvoiceRemainingBalance(inv);
+        if (!shopGroups[key]) {
+          const shopObj = state.shops.find((s) => s.id === inv.shopId);
+          shopGroups[key] = {
+            shopId: inv.shopId,
+            shopName: inv.shopName,
+            shopPhone: shopObj?.phone || inv.shopPhone || '',
+            shopArea: shopObj?.area || inv.shopArea || '',
+            totalBalance: 0,
+            maxDays: 0,
+            bills: []
+          };
+        }
+        shopGroups[key].totalBalance += rem;
+        shopGroups[key].maxDays = Math.max(shopGroups[key].maxDays, daysOld);
+        shopGroups[key].bills.push({ inv, rem, daysOld });
+      });
+
+      const groups = Object.values(shopGroups).sort((a, b) => b.totalBalance - a.totalBalance);
+      const totalOverdueSum = groups.reduce((s, g) => s + g.totalBalance, 0);
+
+      container.classList.remove('hidden');
+      container.innerHTML = `
+        <div class="rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-50/90 via-white to-amber-50/60 p-3.5 sm:p-4 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                <i data-lucide="clock-alert" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="font-extrabold text-sm sm:text-base text-rose-950">Credit & Overdue Shops</h3>
+                  <span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">${groups.length} Shop(s)</span>
+                </div>
+                <p class="text-[11px] text-rose-800">Settle Full Pay or Half / Partial Payment directly per shop</p>
+              </div>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-white border border-rose-200 text-xs font-extrabold text-rose-700 self-start sm:self-center">
+              Total Overdue: Rs. ${totalOverdueSum.toFixed(2)}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${groups.map((g) => {
+              const cleanTel = (g.shopPhone || '').replace(/[^0-9+]/g, '');
+              return `
+                <div class="bg-white rounded-2xl border border-rose-200/90 p-3.5 shadow-2xs space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <h4 class="font-extrabold text-sm text-slate-900 truncate">${escapeHtml(g.shopName)}</h4>
+                        <span class="px-2 py-0.5 rounded-full ${g.maxDays >= 7 ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'} text-[10px] font-extrabold">${g.maxDays === 0 ? 'Today Credit' : (g.maxDays >= 7 ? g.maxDays + 'd Overdue' : g.maxDays + 'd Credit')}</span>
+                      </div>
+                      <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(g.shopArea)} ${g.shopPhone ? `• ${escapeHtml(g.shopPhone)}` : ''}</div>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <div class="text-[10px] font-bold text-slate-400 uppercase">Overdue Bal</div>
+                      <div class="font-extrabold text-sm text-rose-700">Rs. ${g.totalBalance.toFixed(2)}</div>
+                    </div>
+                  </div>
+
+                  <div class="space-y-1.5 pt-1 border-t border-slate-100">
+                    ${g.bills.map(({ inv, rem, daysOld }) => `
+                      <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="text-xs">
+                          <span class="font-extrabold text-slate-900">${escapeHtml(inv.invoiceNo)}</span>
+                          <span class="text-slate-500">• ${daysOld === 0 ? 'Today' : daysOld + 'd ago'}</span>
+                          <span class="block font-bold text-rose-700 text-[11px]">Balance: Rs. ${rem.toFixed(2)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <button type="button" onclick="markCreditInvoicePaid('${inv.id}', 1)" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition">
+                            Full Pay
+                          </button>
+                          <button type="button" onclick="markCreditInvoicePaid('${inv.id}', 0.5)" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold transition">
+                            Half / Part Pay
+                          </button>
+                          ${cleanTel ? `<button type="button" onclick="sendWhatsAppCreditReminder('${inv.id}')" class="px-2 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold flex items-center gap-1" title="WhatsApp Reminder"><i data-lucide="message-circle" class="w-3 h-3"></i></button>` : ''}
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+
+                  ${cleanTel ? `
+                    <div class="pt-1 flex items-center justify-between gap-2">
+                      <a href="tel:${escapeAttr(cleanTel)}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold">
+                        <i data-lucide="phone" class="w-3 h-3"></i> Call Shop
+                      </a>
+                      ${g.shopId ? `<button type="button" onclick="selectActiveShop('${g.shopId}', true)" class="text-[11px] font-bold text-brand-600 hover:underline">Open Shop Catalog →</button>` : ''}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    window.openShopsSection = function(sectionName = 'ALL') {
+      state.shopsSection = sectionName;
+      renderShopsDirectory();
+    };
+
     function renderShopsDirectory() {
+      const unpaidCreditShopIds = new Set(
+        state.invoices
+          .filter((inv) => inv.paymentMethod === 'CREDIT' && inv.creditStatus !== 'PAID' && getInvoiceRemainingBalance(inv) > 0)
+          .map((inv) => inv.shopId || inv.shopName)
+      );
+
+      const allCountEl = document.getElementById('shop-sec-count-all');
+      const overdueCountEl = document.getElementById('shop-sec-count-overdue');
+      if (allCountEl) allCountEl.textContent = state.shops.length;
+      if (overdueCountEl) overdueCountEl.textContent = unpaidCreditShopIds.size;
+
+      const btnAll = document.getElementById('shop-sec-ALL');
+      const btnOverdue = document.getElementById('shop-sec-OVERDUE');
+      if (btnAll && btnOverdue) {
+        if (state.shopsSection === 'ALL') {
+          btnAll.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-brand-600 text-white shadow-2xs flex items-center justify-center gap-1.5 transition';
+          btnOverdue.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 flex items-center justify-center gap-1.5 transition';
+        } else {
+          btnAll.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center gap-1.5 transition';
+          btnOverdue.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-rose-600 text-white shadow-2xs flex items-center justify-center gap-1.5 transition';
+        }
+      }
+
+      const overdueContainer = document.getElementById('overdue-shops-section');
       const areaContainer = document.getElementById('shop-area-filters');
       const gridContainer = document.getElementById('shops-directory-grid');
+
+      if (state.shopsSection === 'OVERDUE') {
+        areaContainer.classList.add('hidden');
+        gridContainer.classList.add('hidden');
+        overdueContainer.classList.remove('hidden');
+        renderOverdueShopsSection();
+        refreshIcons();
+        return;
+      }
+
+      overdueContainer.classList.add('hidden');
+      areaContainer.classList.remove('hidden');
+      gridContainer.classList.remove('hidden');
 
       const areas = ['ALL', ...new Set(state.shops.map((s) => s.area).filter(Boolean))];
       areaContainer.innerHTML = areas.map((area) => `
@@ -2886,16 +3429,42 @@
       refreshIcons();
     }
 
+    function renderShopCreditWarning() {
+      const banner = document.getElementById('shop-credit-warning-banner');
+      const textEl = document.getElementById('shop-credit-warning-text');
+      if (!banner || !textEl) return;
+
+      if (!state.activeShopId) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      const now = Date.now();
+      const unpaid = state.invoices.filter((i) => i.shopId === state.activeShopId && i.paymentMethod === 'CREDIT' && i.creditStatus !== 'PAID' && getInvoiceRemainingBalance(i) > 0);
+      if (unpaid.length === 0) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      const totalUnpaid = unpaid.reduce((s, i) => s + getInvoiceRemainingBalance(i), 0);
+      const overdueCount = unpaid.filter((i) => Math.floor((now - new Date(i.timestamp).getTime()) / DAY_MS) >= 7).length;
+      textEl.textContent = overdueCount > 0
+        ? `Credit Warning: This shop has Rs. ${totalUnpaid.toFixed(2)} unpaid (${overdueCount} bill(s) overdue 7+ days)!`
+        : `Credit Notice: This shop has Rs. ${totalUnpaid.toFixed(2)} in active unpaid credit (${unpaid.length} bill(s)).`;
+      banner.classList.remove('hidden');
+      refreshIcons();
+    }
+
     window.selectActiveShop = function(shopId, navigateToCatalog = true) {
       const shop = state.shops.find((s) => s.id === shopId);
       if (!shop) return;
 
-      if (state.activeShopId && state.activeShopId !== shopId && state.cart.length > 0) {
-        state.cart = [];
-        showToast(`Cart reset for ${shop.name}`, 'info');
+      if (navigateToCatalog && state.activeShopId && state.activeShopId !== shopId && state.cart.length > 0) {
+        showToast(`Billing shop changed to ${shop.name} (cart kept)`, 'info');
       }
 
       state.activeShopId = shop.id;
+      renderShopCreditWarning();
 
       const banner = document.getElementById('active-shop-banner');
       banner.classList.remove('hidden');
@@ -3419,8 +3988,33 @@
     window.toggleCreditNoteBadge = function() {
       const selected = document.querySelector('input[name="checkout-payment-method"]:checked')?.value || 'CASH';
       const hint = document.getElementById('credit-due-hint');
+      const chqBox = document.getElementById('cheque-details-box');
       if (selected === 'CREDIT') hint.classList.remove('hidden');
       else hint.classList.add('hidden');
+      if (selected === 'CHEQUE') {
+        chqBox.classList.remove('hidden');
+        const dateIn = document.getElementById('checkout-cheque-date');
+        if (dateIn && !dateIn.value) dateIn.value = toLocalDateYMD(new Date().toISOString());
+      } else {
+        chqBox.classList.add('hidden');
+      }
+    };
+
+    window.toggleCartItemFree = function(productId, variantId) {
+      const entry = state.cart.find((c) => c.productId === productId && c.variantId === variantId);
+      if (!entry) return;
+      entry.isFree = !entry.isFree;
+      if (entry.isFree) entry.discountPct = 0;
+      updateFloatingCartAndDrawer();
+    };
+
+    window.updateCartItemDiscountPct = function(productId, variantId, val) {
+      const entry = state.cart.find((c) => c.productId === productId && c.variantId === variantId);
+      if (!entry) return;
+      entry.discountPct = Math.min(100, Math.max(0, parseFloat(val) || 0));
+      updateCartSummary();
+      const floatShop = document.getElementById('float-shop-total');
+      if (floatShop) floatShop.textContent = `Rs. ${computeCartTotals().mainShopTotal.toFixed(2)}`;
     };
 
     window.addVariantToCart = function(productId, variantId) {
@@ -3499,8 +4093,9 @@
         const p = state.products.find((prod) => prod.id === item.productId);
         const v = p?.variants.find((vr) => vr.id === item.variantId);
         if (v) {
-          shopSubtotal += getVariantShopPrice(v) * item.qty;
-          retailTotal += getVariantRetailPrice(v) * item.qty;
+          const discMult = item.isFree ? 0 : (1 - (Math.min(100, Math.max(0, Number(item.discountPct || 0))) / 100));
+          shopSubtotal += (getVariantShopPrice(v) * item.qty) * discMult;
+          retailTotal += item.isFree ? 0 : (getVariantRetailPrice(v) * item.qty);
           stockCostTotal += getVariantStockPrice(v) * item.qty;
           totalQty += item.qty;
         }
@@ -3558,20 +4153,33 @@
 
           const shopUnit = getVariantShopPrice(v);
           const retailUnit = getVariantRetailPrice(v);
-          const lineShopTotal = shopUnit * item.qty;
-          const lineRetailTotal = retailUnit * item.qty;
+          const discPct = Number(item.discountPct || 0);
+          const discMult = item.isFree ? 0 : (1 - Math.min(100, Math.max(0, discPct)) / 100);
+          const lineShopTotal = (shopUnit * item.qty) * discMult;
+          const lineRetailTotal = item.isFree ? 0 : (retailUnit * item.qty);
 
           return `
-            <div class="bg-white p-3 rounded-xl border border-slate-200 flex items-center gap-3 shadow-2xs">
+            <div class="bg-white p-3 rounded-xl border ${item.isFree ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'} flex items-center gap-3 shadow-2xs">
               <img src="${escapeAttr(p.image)}" onerror="this.src='https://placehold.co/80x80/E2E8F0/475569?text=Item'" class="w-12 h-12 rounded-lg object-cover bg-slate-100 shrink-0">
               <div class="flex-1 min-w-0">
                 <h4 class="font-bold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(p.name)}</h4>
                 <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
                   <span class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 font-bold text-[10px]">${escapeHtml(v.size)}</span>
-                  <span class="text-[11px] text-brand-700 font-semibold">Shop Rs.${shopUnit.toFixed(2)} × ${item.qty}</span>
-                  <span class="text-[10px] text-emerald-700 font-semibold">• Retail Rs.${lineRetailTotal.toFixed(2)}</span>
+                  <span class="text-[11px] text-brand-700 font-semibold">${item.isFree ? 'FREE ISSUE' : `Shop Rs.${shopUnit.toFixed(2)} × ${item.qty}`}</span>
+                  ${!item.isFree ? `<span class="text-[10px] text-emerald-700 font-semibold">• Ret Rs.${lineRetailTotal.toFixed(2)}</span>` : ''}
                 </div>
-                <p class="font-extrabold text-xs sm:text-sm text-brand-700 mt-0.5">Shop Bill: Rs. ${lineShopTotal.toFixed(2)}</p>
+                <div class="flex items-center gap-2 mt-1 flex-wrap">
+                  <p class="font-extrabold text-xs sm:text-sm ${item.isFree ? 'text-emerald-700' : 'text-brand-700'}">Rs. ${lineShopTotal.toFixed(2)}</p>
+                  <button type="button" onclick="toggleCartItemFree('${p.id}', '${v.id}')" class="px-1.5 py-0.5 rounded text-[10px] font-extrabold border ${item.isFree ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'}">
+                    ${item.isFree ? 'FREE ✓' : 'Free?'}
+                  </button>
+                  ${!item.isFree ? `
+                    <label class="inline-flex items-center gap-0.5 text-[10px] text-slate-500">
+                      <span>Disc%</span>
+                      <input type="number" min="0" max="100" step="0.5" value="${discPct || ''}" placeholder="0" oninput="updateCartItemDiscountPct('${p.id}', '${v.id}', this.value)" class="w-11 px-1 py-0.5 bg-slate-50 border border-slate-200 rounded text-[10px] font-bold text-slate-800 text-center">
+                    </label>
+                  ` : ''}
+                </div>
               </div>
               <div class="flex items-center gap-1.5">
                 <button onclick="updateCartVariantQty('${p.id}', '${v.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center">
@@ -3599,7 +4207,7 @@
       document.getElementById('cart-main-shop-total').textContent = `Rs. ${mainShopTotal.toFixed(2)}`;
     };
 
-    window.completeShopCheckout = function() {
+    window.completeShopCheckout = async function() {
       if (!state.activeShopId) {
         showToast('Please select a Shop before checkout!', 'error');
         return;
@@ -3616,8 +4224,18 @@
       }
 
       const paymentMethod = document.querySelector('input[name="checkout-payment-method"]:checked')?.value || 'CASH';
+      const chequeNo = (document.getElementById('checkout-cheque-no')?.value || '').trim();
+      const chequeBank = (document.getElementById('checkout-cheque-bank')?.value || '').trim();
+      const chequeDate = document.getElementById('checkout-cheque-date')?.value || '';
+
+      if (paymentMethod === 'CHEQUE' && !chequeNo) {
+        showToast('Please enter Cheque Number', 'error');
+        return;
+      }
+
       const { shopSubtotal, retailTotal, stockCostTotal, discount, mainShopTotal, shopProfitMargin } = computeCartTotals();
-      const invoiceNo = 'INV-' + Date.now().toString().slice(-6);
+      const randSuffix = Math.floor(100 + Math.random() * 900);
+      const invoiceNo = 'INV-' + Date.now().toString().slice(-5) + randSuffix;
 
       const invoiceItems = [];
       for (const item of state.cart) {
@@ -3628,9 +4246,11 @@
         const shopUnit = getVariantShopPrice(variant);
         const retailUnit = getVariantRetailPrice(variant);
         const stockUnit = getVariantStockPrice(variant);
+        const discPct = Number(item.discountPct || 0);
+        const discMult = item.isFree ? 0 : (1 - Math.min(100, Math.max(0, discPct)) / 100);
 
-        const lineShopAmount = shopUnit * item.qty;
-        const lineRetailAmount = retailUnit * item.qty;
+        const lineShopAmount = (shopUnit * item.qty) * discMult;
+        const lineRetailAmount = item.isFree ? 0 : (retailUnit * item.qty);
 
         invoiceItems.push({
           productId: product.id,
@@ -3639,8 +4259,10 @@
           size: variant.size,
           brand: product.brand,
           qty: item.qty,
-          shopRate: shopUnit,
-          retailRate: retailUnit,
+          isFree: !!item.isFree,
+          discountPct: discPct,
+          shopRate: item.isFree ? 0 : shopUnit,
+          retailRate: item.isFree ? 0 : retailUnit,
           stockRate: stockUnit,
           shopAmount: lineShopAmount,
           retailAmount: lineRetailAmount,
@@ -3655,14 +4277,14 @@
           size: variant.size,
           delta: -item.qty,
           newStock: variant.stock,
-          note: `Invoice ${invoiceNo} (${shop.name} • ${paymentMethod})`
+          note: `Invoice ${invoiceNo} (${shop.name} • ${paymentMethod}${item.isFree ? ' • FREE ISSUE' : ''})`
         });
       }
 
       const distributorProfit = mainShopTotal - stockCostTotal;
 
       const invoice = {
-        id: 'inv_' + Date.now(),
+        id: 'inv_' + Date.now() + '_' + randSuffix,
         invoiceNo,
         shopId: shop.id,
         shopName: shop.name,
@@ -3671,6 +4293,13 @@
         timestamp: new Date().toISOString(),
         paymentMethod,
         creditStatus: paymentMethod === 'CREDIT' ? 'UNPAID' : 'PAID',
+        paidAmount: paymentMethod === 'CREDIT' ? 0 : mainShopTotal,
+        returnDeducted: 0,
+        payments: [],
+        chequeNo: paymentMethod === 'CHEQUE' ? chequeNo : '',
+        chequeBank: paymentMethod === 'CHEQUE' ? chequeBank : '',
+        chequeDate: paymentMethod === 'CHEQUE' ? chequeDate : '',
+        chequeStatus: paymentMethod === 'CHEQUE' ? 'PENDING' : '',
         items: invoiceItems,
         shopSubtotal,
         retailTotal,
@@ -3688,20 +4317,31 @@
 
       if (db && state.isCloudConnected) {
         try {
-          const batch = writeBatch(db);
-          batch.set(doc(db, 'workspaces', state.workspaceId, 'invoices', invoice.id), invoice);
+          await setDoc(doc(db, 'workspaces', state.workspaceId, 'invoices', invoice.id), invoice);
           const touchedProductIds = [...new Set(invoiceItems.map((i) => i.productId))];
-          touchedProductIds.forEach((pid) => {
-            const prod = state.products.find((p) => p.id === pid);
-            if (prod) batch.set(doc(db, 'workspaces', state.workspaceId, 'products', prod.id), prod);
-          });
-          batch.commit().catch(() => {});
+          for (const pid of touchedProductIds) {
+            const pRef = doc(db, 'workspaces', state.workspaceId, 'products', pid);
+            const itemsForProd = invoiceItems.filter((i) => i.productId === pid);
+            await runTransaction(db, async (tx) => {
+              const snap = await tx.get(pRef);
+              if (snap.exists()) {
+                const remoteProd = snap.data();
+                itemsForProd.forEach((sold) => {
+                  const rv = (remoteProd.variants || []).find((v) => v.id === sold.variantId);
+                  if (rv) rv.stock = Math.max(0, Number(rv.stock || 0) - sold.qty);
+                });
+                tx.set(pRef, remoteProd);
+              }
+            }).catch(() => {});
+          }
         } catch (err) {}
       }
 
       state.cart = [];
       const discountInput = document.getElementById('cart-discount-input');
       if (discountInput) discountInput.value = 0;
+      if (document.getElementById('checkout-cheque-no')) document.getElementById('checkout-cheque-no').value = '';
+      if (document.getElementById('checkout-cheque-bank')) document.getElementById('checkout-cheque-bank').value = '';
 
       toggleCartDrawer(false);
       renderAll();
@@ -3737,6 +4377,8 @@
       const shopProfit = Number(invoice.shopProfitMargin ?? Math.max(0, retailTotal - shopTotal));
       const payLabel = invoice.paymentMethod === 'CREDIT'
         ? `CREDIT (${invoice.creditStatus === 'PAID' ? 'PAID' : 'DUE IN 7 DAYS'})`
+        : invoice.paymentMethod === 'CHEQUE'
+        ? `CHEQUE (#${escapeHtml(invoice.chequeNo || '-')})`
         : 'CASH';
 
       area.innerHTML = `
@@ -3771,8 +4413,8 @@
             ${(invoice.items || []).map((item) => `
               <tr>
                 <td class="pt-1 pr-1">
-                  <div class="font-semibold">${escapeHtml(item.name)} (${escapeHtml(item.size)})</div>
-                  <div class="text-[9px]">Shop @ ${Number(item.shopRate).toFixed(2)} | Ret @ ${Number(item.retailRate ?? item.shopRate).toFixed(2)}</div>
+                  <div class="font-semibold">${escapeHtml(item.name)} (${escapeHtml(item.size)}) ${item.isFree ? '<span class="font-bold">[FREE]</span>' : ''}</div>
+                  <div class="text-[9px]">${item.isFree ? 'FREE ISSUE (Rs. 0.00)' : `Shop @ ${Number(item.shopRate).toFixed(2)} | Ret @ ${Number(item.retailRate ?? item.shopRate).toFixed(2)}${item.discountPct > 0 ? ` (-${item.discountPct}%)` : ''}`}</div>
                 </td>
                 <td class="pt-1 text-center align-top">${item.qty}</td>
                 <td class="pt-1 text-right align-top font-semibold">${Number(item.shopAmount ?? item.amount).toFixed(2)}</td>
@@ -3810,6 +4452,20 @@
 
       document.getElementById('receipt-modal').classList.remove('hidden');
       refreshIcons();
+    };
+
+    window.shareReceiptOnWhatsApp = function() {
+      const inv = state.lastCompletedInvoice;
+      if (!inv) return;
+      const waPhone = formatSLWhatsAppPhone(inv.shopPhone);
+      const shopTotal = Number(inv.shopTotal ?? inv.grandTotal ?? 0).toFixed(2);
+      const retailTotal = Number(inv.retailTotal ?? shopTotal).toFixed(2);
+      const itemsText = (inv.items || []).map((i) =>
+        `• ${i.name} (${i.size}) x${i.qty}${i.isFree ? ' [FREE]' : ` = Rs.${Number(i.shopAmount ?? i.amount).toFixed(2)}`}`
+      ).join('%0A');
+      const msg = `*DIYANA DISTRIBUTORS - KADAWATHA*%0ABill: *${encodeURIComponent(inv.invoiceNo)}*%0AShop: *${encodeURIComponent(inv.shopName)}*%0APayment: ${encodeURIComponent(inv.paymentMethod || 'CASH')}%0A%0A${itemsText}%0A%0A*Shop Total: Rs. ${shopTotal}*%0ARetail Value: Rs. ${retailTotal}%0A%0AThank you for your business!`;
+      const url = waPhone ? `https://wa.me/${waPhone}?text=${msg}` : `https://wa.me/?text=${msg}`;
+      window.open(url, '_blank');
     };
 
     window.completeReceiptDone = function(showSuccessOrderPopup = true) {
@@ -3987,6 +4643,27 @@
         });
       }
 
+      const returnValue = qty * getVariantShopPrice(variant);
+      let creditNoteMsg = '';
+      let touchedInv = null;
+
+      if (invoiceNo) {
+        const targetInv = state.invoices.find((i) => i.invoiceNo === invoiceNo && i.shopId === shop.id);
+        if (targetInv && targetInv.paymentMethod === 'CREDIT' && targetInv.creditStatus !== 'PAID') {
+          const rem = getInvoiceRemainingBalance(targetInv);
+          const deduct = Math.min(rem, returnValue);
+          if (deduct > 0) {
+            targetInv.returnDeducted = Number(targetInv.returnDeducted || 0) + deduct;
+            if (getInvoiceRemainingBalance(targetInv) <= 0.01) {
+              targetInv.creditStatus = 'PAID';
+              targetInv.paidAt = new Date().toISOString();
+            }
+            touchedInv = targetInv;
+            creditNoteMsg = ` Deducted Rs. ${deduct.toFixed(2)} from ${invoiceNo} credit balance.`;
+          }
+        }
+      }
+
       const returnRecord = {
         id: 'ret_' + Date.now(),
         timestamp: new Date().toISOString(),
@@ -3998,6 +4675,7 @@
         variantId: variant.id,
         size: variant.size,
         qty,
+        returnValue,
         condition,
         reason
       };
@@ -4010,6 +4688,7 @@
           const batch = writeBatch(db);
           batch.set(doc(db, 'workspaces', state.workspaceId, 'returns', returnRecord.id), returnRecord);
           if (isGood) batch.set(doc(db, 'workspaces', state.workspaceId, 'products', product.id), product);
+          if (touchedInv) batch.set(doc(db, 'workspaces', state.workspaceId, 'invoices', touchedInv.id), touchedInv);
           await batch.commit();
         } catch (e) {}
       }
@@ -4020,8 +4699,8 @@
       openSuccessActionModal(
         isGood ? 'Restock Added — Success!' : 'Damaged Return Recorded — Success!',
         isGood
-          ? `Successfully restocked +${qty} unit(s) of ${product.name} (${variant.size}) into active inventory.`
-          : `Successfully logged ${qty} damaged unit(s) of ${product.name} (${variant.size}) without adding to stock.`
+          ? `Successfully restocked +${qty} unit(s) of ${product.name} (${variant.size}) (Value: Rs. ${returnValue.toFixed(2)}).${creditNoteMsg}`
+          : `Successfully logged ${qty} damaged unit(s) (Value: Rs. ${returnValue.toFixed(2)}) without adding to stock.${creditNoteMsg}`
       );
     };
 
@@ -4129,6 +4808,15 @@
 
       localStorage.setItem('diyana_app_gate_pass', newGateP);
       localStorage.setItem('diyana_admin_pass', newAdminP);
+      if (db && state.isCloudConnected) {
+        try {
+          setDoc(doc(db, 'workspaces', state.workspaceId, 'settings', 'security'), {
+            appGatePass: newGateP,
+            adminPass: newAdminP,
+            updatedAt: new Date().toISOString()
+          });
+        } catch (e) {}
+      }
       document.getElementById('change-pass-modal').classList.add('hidden');
       openSuccessActionModal('PINs Updated — Success!', 'Both App Open PIN and Admin Panel PIN have been updated.');
     };
@@ -4220,10 +4908,20 @@
         return sum + varSum;
       }, 0);
 
+      const periodExpenses = state.expenses.filter((e) => isDateInPeriod(e.date || e.timestamp, state.adminTimeFilter));
+      const totalExpenses = periodExpenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      const netProfit = totalProfit - totalExpenses;
+
       document.getElementById('admin-kpi-revenue').textContent = formatSensitiveMoney(totalShopSales);
       document.getElementById('admin-kpi-profit').textContent = formatSensitiveMoney(totalProfit);
       document.getElementById('admin-kpi-storage').textContent = formatSensitiveMoney(storageVal);
       document.getElementById('admin-kpi-bills').textContent = `${periodInvoices.length} (${unpaidCreditCount} Unpaid)`;
+      if (document.getElementById('admin-kpi-expenses')) {
+        document.getElementById('admin-kpi-expenses').textContent = formatSensitiveMoney(totalExpenses);
+      }
+      if (document.getElementById('admin-kpi-net-profit')) {
+        document.getElementById('admin-kpi-net-profit').textContent = formatSensitiveMoney(netProfit);
+      }
 
       renderBestSellingLeaderboard(periodInvoices);
 
@@ -4248,6 +4946,7 @@
       if (state.adminSubTab === 'returns_admin') renderAdminReturns();
       if (state.adminSubTab === 'shops') renderAdminShops();
       if (state.adminSubTab === 'history') renderAdminHistory();
+      if (state.adminSubTab === 'expenses') renderAdminExpenses();
       if (state.adminSubTab === 'trash') renderAdminTrash();
     }
 
@@ -4355,7 +5054,7 @@
 
     window.switchAdminSubTab = function(tabName) {
       state.adminSubTab = tabName;
-      ['products', 'movements', 'returns_admin', 'shops', 'history', 'trash', 'sync'].forEach((t) => {
+      ['products', 'movements', 'returns_admin', 'shops', 'history', 'expenses', 'trash', 'sync'].forEach((t) => {
         document.getElementById(`admin-panel-${t}`).classList.add('hidden');
         const btn = document.getElementById(`admin-sub-${t}`);
         if (btn) {
@@ -4371,8 +5070,159 @@
       if (tabName === 'returns_admin') renderAdminReturns();
       if (tabName === 'shops') renderAdminShops();
       if (tabName === 'history') renderAdminHistory();
+      if (tabName === 'expenses') renderAdminExpenses();
       if (tabName === 'trash') renderAdminTrash();
       refreshIcons();
+    };
+
+    // ==========================================
+    // 16B. ADMIN: DAILY EXPENSES & FULL BACKUP
+    // ==========================================
+    function renderAdminExpenses() {
+      const dateIn = document.getElementById('expense-date-input');
+      if (dateIn && !dateIn.value) dateIn.value = toLocalDateYMD(new Date().toISOString());
+
+      const filtered = state.expenses.filter((e) => isDateInPeriod(e.date || e.timestamp, state.adminTimeFilter));
+      const total = filtered.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const badge = document.getElementById('expenses-period-total-badge');
+      if (badge) badge.textContent = formatSensitiveMoney(total);
+
+      const listEl = document.getElementById('admin-expenses-list');
+      if (!listEl) return;
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No expenses recorded in this period.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((exp) => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/50 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-extrabold uppercase">${escapeHtml(exp.category)}</span>
+              <span class="text-xs font-bold text-slate-500">${escapeHtml(exp.date || toLocalDateYMD(exp.timestamp))}</span>
+            </div>
+            <div class="text-xs text-slate-700 mt-1">${escapeHtml(exp.note || 'No note')}</div>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span class="font-extrabold text-sm text-rose-700">${formatSensitiveMoney(exp.amount)}</span>
+            <button onclick="deleteExpenseById('${exp.id}')" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600" title="Delete Expense">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      refreshIcons();
+    }
+
+    window.handleExpenseSubmit = async function(event) {
+      event.preventDefault();
+      const category = document.getElementById('expense-category-input').value;
+      const amount = Math.max(0, parseFloat(document.getElementById('expense-amount-input').value) || 0);
+      const dateVal = document.getElementById('expense-date-input').value || toLocalDateYMD(new Date().toISOString());
+      const note = document.getElementById('expense-note-input').value.trim();
+
+      if (amount <= 0) return;
+
+      const exp = {
+        id: 'exp_' + Date.now(),
+        category,
+        amount,
+        date: dateVal,
+        timestamp: new Date(dateVal + 'T12:00:00').toISOString(),
+        note
+      };
+
+      state.expenses.unshift(exp);
+      saveLocalState();
+      if (db && state.isCloudConnected) {
+        try { await setDoc(doc(db, 'workspaces', state.workspaceId, 'expenses', exp.id), exp); } catch (e) {}
+      }
+
+      document.getElementById('expense-amount-input').value = '';
+      document.getElementById('expense-note-input').value = '';
+      renderAdminDashboard();
+      openSuccessActionModal('Expense Recorded!', `${category}: Rs. ${amount.toFixed(2)} saved.`);
+    };
+
+    window.deleteExpenseById = async function(expId) {
+      const ok = await openConfirmPopup({
+        title: 'Delete Expense?',
+        message: 'Remove this expense record permanently?',
+        okText: 'Delete',
+        variant: 'danger'
+      });
+      if (!ok) return;
+      state.expenses = state.expenses.filter((e) => e.id !== expId);
+      saveLocalState();
+      if (db && state.isCloudConnected) {
+        try { await deleteDoc(doc(db, 'workspaces', state.workspaceId, 'expenses', expId)); } catch (e) {}
+      }
+      renderAdminDashboard();
+    };
+
+    window.exportFullBackupJSON = function() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        app: 'Diyana Distributors POS & SFA',
+        shops: state.shops,
+        products: state.products,
+        invoices: state.invoices,
+        returns: state.returns,
+        expenses: state.expenses,
+        stockMovements: state.stockMovements,
+        trash: state.trash
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Diyana_Full_Backup_${toLocalDateYMD(new Date().toISOString())}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      openSuccessActionModal('Backup Downloaded!', 'Full system backup (.json) has been saved to your device.');
+    };
+
+    window.importFullBackupJSON = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!Array.isArray(data.shops) || !Array.isArray(data.products)) {
+            throw new Error('Invalid backup format');
+          }
+          const ok = await openConfirmPopup({
+            title: 'Restore Full Backup?',
+            message: `This will replace current local data with ${data.shops.length} shops, ${data.products.length} products, and ${(data.invoices || []).length} bills from the backup file.`,
+            okText: 'Restore Backup',
+            variant: 'danger'
+          });
+          if (!ok) return;
+
+          state.shops = data.shops || [];
+          state.products = data.products || [];
+          state.invoices = data.invoices || [];
+          state.returns = data.returns || [];
+          state.expenses = data.expenses || [];
+          state.stockMovements = data.stockMovements || [];
+          state.trash = data.trash || [];
+          saveLocalState();
+
+          if (db && state.isCloudConnected) {
+            await autoSyncAllCollectionsToCloud(state.workspaceId);
+          }
+
+          renderAll();
+          renderAdminDashboard();
+          openSuccessActionModal('Backup Restored!', 'All data from the backup file has been restored successfully.');
+        } catch (err) {
+          showToast('Invalid backup JSON file!', 'error');
+        }
+      };
+      reader.readAsText(file);
     };
 
     // ==========================================
@@ -5401,7 +6251,7 @@
           (payFilter === 'CASH' && inv.paymentMethod !== 'CREDIT') ||
           (payFilter === 'CREDIT_UNPAID' && inv.paymentMethod === 'CREDIT' && inv.creditStatus !== 'PAID') ||
           (payFilter === 'CREDIT_PAID' && inv.paymentMethod === 'CREDIT' && inv.creditStatus === 'PAID');
-        const invDate = new Date(inv.timestamp).toISOString().split('T')[0];
+        const invDate = toLocalDateYMD(inv.timestamp);
         const matchDate = !dateFilter || invDate === dateFilter;
         const matchQ = !q ||
           inv.invoiceNo.toLowerCase().includes(q) ||
@@ -5479,10 +6329,16 @@
             </div>
 
             <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 ${isCredit && !isPaid ? `
+                  <span class="text-[11px] font-extrabold text-rose-700 bg-rose-50 px-2 py-1 rounded-lg border border-rose-200">
+                    Bal: ${formatSensitiveMoney(getInvoiceRemainingBalance(inv))}
+                  </span>
                   <button onclick="markCreditInvoicePaid('${inv.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-                    Mark Credit Paid
+                    Pay / Settle
+                  </button>
+                  <button onclick="sendWhatsAppCreditReminder('${inv.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold inline-flex items-center gap-1 transition">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
                   </button>
                 ` : ''}
               </div>
@@ -5508,11 +6364,29 @@
 
       const ok = await openConfirmPopup({
         title: 'Move Sale Bill to Trash?',
-        message: `Move bill ${inv.invoiceNo} (${inv.shopName}) to the Trash Bin? You can restore or permanently delete it from Trash within 30 days.`,
+        message: `Move bill ${inv.invoiceNo} (${inv.shopName}) to the Trash Bin? Billed item quantities will be restored back to stock.`,
         okText: 'Move to Trash',
         variant: 'danger'
       });
       if (!ok) return;
+
+      const touchedProductIds = new Set();
+      (inv.items || []).forEach((item) => {
+        const prod = state.products.find((p) => p.id === item.productId);
+        const variant = prod?.variants.find((v) => v.id === item.variantId);
+        if (prod && variant) {
+          variant.stock += Number(item.qty || 0);
+          touchedProductIds.add(prod.id);
+          logStockMovement({
+            type: 'STOCK_ADDED',
+            productName: prod.name,
+            size: variant.size,
+            delta: Number(item.qty || 0),
+            newStock: variant.stock,
+            note: `Bill ${inv.invoiceNo} moved to Trash (Stock Restored)`
+          });
+        }
+      });
 
       const trashEntry = {
         id: 'trash_inv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -5530,6 +6404,10 @@
         try {
           await deleteDoc(doc(db, 'workspaces', state.workspaceId, 'invoices', invoiceId));
           await setDoc(doc(db, 'workspaces', state.workspaceId, 'trash', trashEntry.id), trashEntry);
+          for (const pid of touchedProductIds) {
+            const p = state.products.find((x) => x.id === pid);
+            if (p) await setDoc(doc(db, 'workspaces', state.workspaceId, 'products', p.id), p);
+          }
         } catch (e) {}
       }
 
@@ -5576,6 +6454,13 @@
       return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
     }
 
+
+    window.renderReturnsPage = renderReturnsPage;
+    window.renderAdminProducts = renderAdminProducts;
+    window.renderStockMovements = renderStockMovements;
+    window.renderAdminShops = renderAdminShops;
+    window.renderAdminHistory = renderAdminHistory;
+    window.renderAdminTrash = renderAdminTrash;
     initApp();
   </script>
 </body>
